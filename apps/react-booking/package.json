@@ -1,0 +1,34 @@
+{
+  "name": "react-booking",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "dev": "vite",
+    "build": "vite build",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/api-client": "workspace:*",
+    "@repo/hotel-catalog": "workspace:*",
+    "@repo/mock-api": "workspace:*",
+    "@repo/ui-react": "workspace:*",
+    "@repo/ui-theme": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/react-query": "catalog:react",
+    "@tanstack/react-router": "catalog:react",
+    "@vitejs/plugin-react": "catalog:react",
+    "react": "catalog:react",
+    "react-dom": "catalog:react",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

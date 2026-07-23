@@ -1,0 +1,29 @@
+{
+  "name": "@repo/contracts",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./shared/api-error": "./src/shared/api-error.ts",
+    "./hotel/ids": "./src/hotel/ids.ts",
+    "./hotel/search-criteria": "./src/hotel/search-criteria.ts",
+    "./hotel/amenity": "./src/hotel/amenity.ts",
+    "./hotel/hotel-summary": "./src/hotel/hotel-summary.ts",
+    "./hotel/hotel-detail": "./src/hotel/hotel-detail.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

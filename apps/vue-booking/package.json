@@ -1,0 +1,32 @@
+{
+  "name": "vue-booking",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "dev": "vite",
+    "build": "vite build",
+    "check-types": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/api-client": "workspace:*",
+    "@repo/hotel-catalog": "workspace:*",
+    "@repo/mock-api": "workspace:*",
+    "@repo/ui-theme": "workspace:*",
+    "@repo/ui-vue": "workspace:*",
+    "@tanstack/vue-query": "catalog:vue",
+    "vue": "catalog:vue",
+    "vue-router": "catalog:vue"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@vitejs/plugin-vue": "catalog:vue",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vue-tsc": "^3.2.0"
+  }
+}

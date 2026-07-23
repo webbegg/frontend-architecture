@@ -1,20 +1,29 @@
 {
   "name": "clean-frontend",
   "private": true,
+  "msw": {
+    "workerDirectory": [
+      "apps/react-booking/public",
+      "apps/vue-booking/public"
+    ]
+  },
   "scripts": {
+    "msw:init": "msw init",
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
-    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,vue,md,css}\"",
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "prettier": "^3.7.4",
-    "turbo": "^2.10.5",
-    "typescript": "5.9.2"
+    "msw": "catalog:",
+    "prettier": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   },
-  "packageManager": "pnpm@9.0.0",
+  "packageManager": "pnpm@11.16.0",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13"
   }
 }
