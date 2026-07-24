@@ -2,11 +2,7 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    "noEmit": true,
-    "jsx": "react-jsx"
+    "noEmit": true
   },
-  "include": ["src", "vitest.setup.ts"],
-  "vueCompilerOptions": {
-    "strictTemplates": true
-  }
+  "include": ["src", "vitest.setup.ts"]
 }

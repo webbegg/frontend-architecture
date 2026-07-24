@@ -5,7 +5,7 @@ All dates on the wire and in URLs are **ISO-8601 date strings** (`z.iso.date()`,
 - A calendar date ("check-in March 3rd") has no timezone; `Date` forces one and invites off-by-one-day bugs at every serialization boundary.
 - Strings round-trip URL ↔ form ↔ wire with zero codec code.
 - Lexicographic comparison orders ISO dates correctly, so `checkOut > checkIn` is a plain string comparison in the shared schema.
-- Display formatting splits the string textually (`presentation/shared/trip-context.ts`) — never routes through `Date`.
+- Display formatting splits the string textually (`hotel-catalog/src/presentation/trip-context.ts`) — never routes through `Date`.
 
 ## Considered Options
 

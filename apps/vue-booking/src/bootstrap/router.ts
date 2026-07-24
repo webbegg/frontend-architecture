@@ -1,12 +1,12 @@
 import { createRouter, createWebHistory } from "vue-router";
 
 import { toHotelId } from "@repo/hotel-catalog/domain";
-import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation/shared";
+import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation";
 import {
   DetailsScreen,
   ResultsScreen,
   SearchScreen,
-} from "@repo/hotel-catalog/presentation/vue";
+} from "../screens";
 
 export const router = createRouter({
   history: createWebHistory(),

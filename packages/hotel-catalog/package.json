@@ -7,37 +7,25 @@
     "./domain": "./src/domain/index.ts",
     "./application": "./src/application/index.ts",
     "./infrastructure": "./src/infrastructure/index.ts",
-    "./presentation/shared": "./src/presentation/shared/index.ts",
-    "./presentation/react": "./src/presentation/react/index.ts",
-    "./presentation/vue": "./src/presentation/vue/index.ts"
+    "./presentation": "./src/presentation/index.ts"
   },
   "scripts": {
     "lint": "eslint .",
     "test": "vitest run",
-    "check-types": "vue-tsc --noEmit"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
     "@repo/contracts": "workspace:*",
     "@repo/shared-kernel": "workspace:*",
-    "@repo/ui-contracts": "workspace:*",
-    "@repo/ui-react": "workspace:*",
-    "@repo/ui-vue": "workspace:*",
-    "@tanstack/react-form": "catalog:react",
-    "@tanstack/react-query": "catalog:react",
-    "@tanstack/vue-form": "catalog:vue",
-    "@tanstack/vue-query": "catalog:vue",
-    "react": "catalog:react",
-    "vue": "catalog:vue"
+    "@repo/ui": "workspace:*"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/mock-api": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/react": "catalog:react",
     "eslint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:",
-    "vue-tsc": "^3.2.0"
+    "vitest": "catalog:"
   }
 }

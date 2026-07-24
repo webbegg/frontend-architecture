@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* Tailwind v4 scans only the importing app by default — the shared recipes
+   live in this sibling @repo/ui package, so register them HERE (§11 landmine).
+   Each app's own src/ui + src/screens is auto-scanned; both are listed so the
+   generated CSS is identical across apps (visual parity). Apps just
+   `@import "@repo/ui/theme.css"`. */
+@source "./recipes.ts";
+@source "../../../apps/react-booking/src";
+@source "../../../apps/vue-booking/src";
+
+/* Runtime theming: `dark:` utilities follow the data-theme attribute, not the
+   OS preference, so both apps can switch live. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Raw palette — semantic tokens only, OKLCH. Implementation colors
+   (bg-blue-600 …) are banned in components. */
+:root {
+  --theme-background: oklch(0.985 0.004 95);
+  --theme-surface: oklch(1 0 0);
+  --theme-surface-hover: oklch(0.965 0.006 95);
+  --theme-foreground: oklch(0.24 0.02 260);
+  --theme-muted: oklch(0.55 0.02 260);
+  --theme-primary: oklch(0.55 0.16 255);
+  --theme-primary-foreground: oklch(0.99 0.002 255);
+  --theme-border: oklch(0.9 0.008 95);
+  --theme-selected: oklch(0.93 0.05 255);
+  --theme-success: oklch(0.62 0.15 150);
+  --theme-warning: oklch(0.75 0.15 80);
+  --theme-danger: oklch(0.58 0.2 25);
+}
+
+[data-theme="dark"] {
+  --theme-background: oklch(0.19 0.015 260);
+  --theme-surface: oklch(0.24 0.015 260);
+  --theme-surface-hover: oklch(0.29 0.018 260);
+  --theme-foreground: oklch(0.94 0.008 95);
+  --theme-muted: oklch(0.68 0.015 260);
+  --theme-primary: oklch(0.68 0.14 255);
+  --theme-primary-foreground: oklch(0.16 0.02 255);
+  --theme-border: oklch(0.33 0.015 260);
+  --theme-selected: oklch(0.35 0.06 255);
+  --theme-success: oklch(0.7 0.14 150);
+  --theme-warning: oklch(0.8 0.13 80);
+  --theme-danger: oklch(0.68 0.18 25);
+}
+
+/* Map raw vars into Tailwind's token namespace at runtime (`inline` keeps the
+   var() reference so [data-theme] swaps work without a rebuild). */
+@theme inline {
+  --color-background: var(--theme-background);
+  --color-surface: var(--theme-surface);
+  --color-surface-hover: var(--theme-surface-hover);
+  --color-foreground: var(--theme-foreground);
+  --color-muted: var(--theme-muted);
+  --color-primary: var(--theme-primary);
+  --color-primary-foreground: var(--theme-primary-foreground);
+  --color-border: var(--theme-border);
+  --color-selected: var(--theme-selected);
+  --color-success: var(--theme-success);
+  --color-warning: var(--theme-warning);
+  --color-danger: var(--theme-danger);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
