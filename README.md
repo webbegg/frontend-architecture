@@ -1,25 +1,24 @@
-# Turborepo starter
+# frontend-architecture
 
-This Turborepo starter is maintained by the Turborepo core team.
-
-## Using this example
-
-Run the following command:
-
-```sh
-npx create-turbo@latest
-```
+A pnpm + Turborepo monorepo: two apps in two frameworks, two businesses, over
+one shared framework-free domain. See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for
+the topology, dependency rules, and design decisions (`docs/adr/`).
 
 ## What's inside?
 
-This Turborepo includes the following packages/apps:
+### Apps
 
-### Apps and Packages
+- `react-booking`: the backoffice **reservations admin** (React 19 + TanStack Router/Query/Table)
+- `vue-booking`: the customer **booking app** (Vue 3.5 + Vue Router + TanStack Query/Form)
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
+### Packages
+
+- `@repo/reservations`: the shared bounded context — domain / application / infrastructure / presentation (framework-free)
+- `@repo/hotel-catalog`: the customer-side search/details context (framework-free; Vue app only)
+- `@repo/ui`: the design system — tokens, tailwind-variants recipes, theme (framework-free)
+- `@repo/shared-kernel`, `@repo/contracts`, `@repo/api-client`, `@repo/mock-api`: shared kernel, Zod wire schemas, HTTP client, MSW mock backend
+- `@repo/e2e`: per-app Playwright suites
+- `@repo/eslint-config`: `eslint` configurations (incl. deny-by-default boundaries)
 - `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
 
 Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
@@ -57,15 +56,15 @@ You can build a specific package by using a [filter](https://turborepo.dev/docs/
 With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
 
 ```sh
-turbo build --filter=docs
+turbo build --filter=react-booking
 ```
 
 Without global `turbo`:
 
 ```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+npx turbo build --filter=react-booking
+pnpm exec turbo build --filter=react-booking
+pnpm exec turbo build --filter=react-booking
 ```
 
 ### Develop
@@ -93,15 +92,15 @@ You can develop a specific package by using a [filter](https://turborepo.dev/doc
 With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
 
 ```sh
-turbo dev --filter=web
+turbo dev --filter=vue-booking
 ```
 
 Without global `turbo`:
 
 ```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+npx turbo dev --filter=vue-booking
+pnpm exec turbo dev --filter=vue-booking
+pnpm exec turbo dev --filter=vue-booking
 ```
 
 ### Remote Caching
