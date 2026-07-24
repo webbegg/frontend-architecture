@@ -9,7 +9,13 @@
     "./hotel/search-criteria": "./src/hotel/search-criteria.ts",
     "./hotel/amenity": "./src/hotel/amenity.ts",
     "./hotel/hotel-summary": "./src/hotel/hotel-summary.ts",
-    "./hotel/hotel-detail": "./src/hotel/hotel-detail.ts"
+    "./hotel/hotel-detail": "./src/hotel/hotel-detail.ts",
+    "./reservation/money": "./src/reservation/money.ts",
+    "./reservation/lead-guest": "./src/reservation/lead-guest.ts",
+    "./reservation/booking-snapshot": "./src/reservation/booking-snapshot.ts",
+    "./reservation/reservation": "./src/reservation/reservation.ts",
+    "./reservation/create-reservation": "./src/reservation/create-reservation.ts",
+    "./reservation/cancel-reservation": "./src/reservation/cancel-reservation.ts"
   },
   "scripts": {
     "lint": "eslint .",

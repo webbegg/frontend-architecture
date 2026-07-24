@@ -1,6 +1,6 @@
 # Architecture
 
-Walking skeleton for the dual-framework clean-frontend bet: **hotel search → results → hotel details**, read path only, implemented twice (React and Vue) over one shared bounded context, one API client speaking real HTTP to MSW mock endpoints, and one Tailwind design system. The skeleton apps are throwaway-scale parity proofs, not product seeds.
+Two applications, two businesses, one shared framework-free middle. **Vue is the customer booking app** (hotel search → results → details → book → confirm, a write path that mints reservations); **React is the backoffice reservations admin** (list → drill-down → cancel). Both drive one shared `reservations` bounded context plus one API client speaking real HTTP to MSW mock endpoints and one Tailwind design system. This grew out of a walking skeleton that proved *parity* — two frameworks rendering one identical read-only screen set; the reframed bet (map #16, ADR 0009) is **sharing**: two frameworks *and two businesses* over one framework-free domain.
 
 **Topology (restructured — see ADR 0006):** framework-dependent code lives *inside* its app; `packages/` holds only cleanly-shared, framework-free code. Each app owns its components (`src/ui`), its screens (`src/screens`), and its composition root (`src/bootstrap`). The design system is one merged framework-free package, `@repo/ui`.
 
@@ -8,56 +8,65 @@ Walking skeleton for the dual-framework clean-frontend bet: **hotel search → r
 
 ```text
 apps/
-├── react-booking/          # Vite + React 19 + TanStack Router/Query/Form
+├── react-booking/          # backoffice admin — Vite + React 19 + TanStack Router/Query/Table
 │   └── src/
 │       ├── bootstrap/      # composition root: mount, dependencies, query-client, router
-│       ├── screens/        # 3 screens + RootLayout + HotelCatalogProvider (app-screens)
-│       └── ui/             # 22 blind components (12 primitives + 10 booking); ex-ui-react
-└── vue-booking/            # Vite + Vue 3.5 + Vue Router + TanStack Query/Form
+│       ├── screens/        # reservations list + /:id detail/cancel + RootLayout + ReservationsProvider
+│       └── ui/             # blind components (primitives + StatusBadge); ex-ui-react
+└── vue-booking/            # customer booking — Vite + Vue 3.5 + Vue Router + TanStack Query/Form
     └── src/
-        ├── bootstrap/      # composition root: mount, App.vue, dependencies, query-client, router
-        ├── screens/        # same 3 screens + RootLayout + context.ts (app-screens)
-        └── ui/             # same component names, Vue implementations; ex-ui-vue
+        ├── bootstrap/      # composition root: mount, App.vue, dependencies, query-client,
+        │                   # router, room-rates (the customer's price origin — ADR 0008)
+        ├── screens/        # search → results → details → booking → confirmation (app-screens)
+        └── ui/             # Vue components incl. catalog kit (HotelCard, RoomCard…); ex-ui-vue
 
-packages/
-├── hotel-catalog/          # bounded context — framework-free end to end
+packages/                   # only cleanly-shared, framework-free code (NO react/vue)
+├── reservations/           # the shared bounded context — both apps' spine
 │   └── src/
-│       ├── domain/         # entities, value objects, repository port
-│       ├── application/    # SearchHotels, GetHotelDetails query use-cases
-│       ├── infrastructure/ # HttpHotelRepository + wire→domain mappers
-│       └── presentation/   # promoted from presentation/shared: route contracts, URL codec,
-│                           # query factories, domain→prop mappers, amenity/error display,
-│                           # trip-context — framework-free (NO react/vue)
+│       ├── domain/         # confirmed→cancelled state machine, frozen Booking Snapshot
+│       │                   # (ADR 0007), frozen nightly rate + derived total (ADR 0008),
+│       │                   # branded ids, canCancel/cancel policy
+│       ├── application/    # create/cancel commands + get/list queries over a repository port
+│       ├── infrastructure/ # HttpReservationRepository + DTO↔domain mappers (§ the only both-sides layer)
+│       └── presentation/   # query keys/options, mutation factories, prop-mappers reading the
+│                           # frozen snapshot, buildBookingSnapshot (write-path), money/date format
+├── hotel-catalog/          # customer-only bounded context (search/results/details) — Vue app only
+│   └── src/                # domain / application / infrastructure / presentation, framework-free
 ├── ui/                     # merged design system, framework-free
 │   └── src/
-│       ├── tokens.ts       # Space/Tone/ComponentSize/IconName (ex-ui-contracts) — @repo/ui/tokens
-│       ├── recipes.ts      # tailwind-variants recipes, one per component (ex-ui-recipes)
-│       └── theme.css       # Tailwind v4 semantic tokens, light/dark (ex-ui-theme)
-├── shared-kernel/          # Brand<T, B> utility type
-├── contracts/              # Zod wire schemas — depends on zod only
+│       ├── tokens.ts       # Space/Tone/ComponentSize/IconName — @repo/ui/tokens
+│       ├── recipes.ts      # tailwind-variants recipes, one per component (incl. badgeRecipe)
+│       └── theme.css       # Tailwind v4 semantic tokens, light/dark
+├── shared-kernel/          # Brand<T, B> utility type + TripContext value object
+├── contracts/              # Zod wire schemas (hotel + reservation + shared) — depends on zod only
 ├── api-client/             # ky factory + ApiError taxonomy
-├── mock-api/               # MSW handlers + fixtures + ?mock= scenarios
-├── e2e/                    # Playwright — one spec suite run against both apps (parity gate)
+├── mock-api/               # MSW handlers + fixtures (hotels + reservation seeds) + ?mock= scenarios
+├── e2e/                    # Playwright — per-app suites: react-admin + vue-booking (ADR 0009)
 ├── eslint-config/          # flat configs incl. deny-by-default boundaries
 └── typescript-config/      # NodeNext, strict
 ```
 
 ## Dependency direction
 
+The Vue app wires both contexts (it searches the catalog *and* writes reservations); the React admin wires `reservations` only (the catalog was torn out — ADR 0007's frozen snapshot means the admin never joins live catalog).
+
 ```text
 apps/*/src/bootstrap (composition root — wires everything, owns no business rules)
   │
   ├─→ apps/*/src/screens ─→ apps/*/src/ui ─→ @repo/ui + framework
-  │        │                    (blind kit: props only — never sees screens/hotel-catalog)
-  │        └─→ @repo/hotel-catalog/{presentation, domain} + @repo/contracts + framework
+  │        │                    (blind kit: props only — never sees screens/contexts)
+  │        └─→ @repo/reservations/{presentation, domain}      (both apps)
+  │            + @repo/hotel-catalog/{presentation, domain}   (Vue customer only)
+  │            + @repo/contracts + framework
   │
-  ├─→ @repo/hotel-catalog/{domain, application, infrastructure, presentation}
+  ├─→ @repo/reservations/{domain, application, infrastructure, presentation}   (both apps)
+  ├─→ @repo/hotel-catalog/{domain, application, infrastructure, presentation}  (Vue only)
   ├─→ @repo/api-client ─→ @repo/contracts ─→ zod
   ├─→ @repo/mock-api (DEV-only dynamic import; also test setups) ─→ @repo/contracts
   └─→ @repo/ui (theme.css)
 ```
 
-Inside the bounded context:
+Inside a bounded context (both `reservations` and `hotel-catalog` share this shape):
 
 ```text
 presentation ─→ application ─→ domain ─→ shared-kernel
@@ -66,43 +75,51 @@ presentation ─→ application ─→ domain ─→ shared-kernel
      └─→ contracts, @repo/ui/tokens
 ```
 
-Read-path flow (§ the two tested mapping seams):
+Reservations flow — the customer writes, the admin reads and cancels, over one frozen snapshot:
 
 ```text
-screen → query factory → use-case → HttpHotelRepository → api-client → real fetch → MSW
-                                          └ wire→domain mapper (seam 1)
-screen ← domain Hotel/RoomType ← domain→prop mappers (seam 2) ← hotel-catalog/presentation
+Vue booking  → create mutation → CreateReservation → HttpReservationRepository → MSW   (freezes the snapshot)
+React admin  → list/detail query + cancel mutation → Get/List/CancelReservation → …    (reads the frozen snapshot)
+                                                          └ DTO↔domain mapper (infrastructure — the only both-sides layer)
+screen ← ReservationRowProps / ReservationDetailProps ← prop-mappers ← reservations/presentation
 ```
 
 Boundaries are deny-by-default and red-tested (see ADR 0004, extended into the apps by the restructure): the element model reaches inside each app, so `apps/*/src/{ui,screens,bootstrap}` are first-class elements ordered before the generic `apps/*` catch-all.
 
-- **app-ui** is a **blind kit** — it may import only `@repo/ui` and its own framework; it never sees screens, hotel-catalog, or contracts. This invariant is what makes merging the design system into one framework-free `@repo/ui` worthwhile.
-- **app-screens** reach `app-ui` + hotel-catalog `presentation`+`domain` + `@repo/contracts` + framework only — not application, infrastructure, api-client, or `@repo/ui` directly.
-- **app-bootstrap** is the only composition root: it wires all hotel-catalog layers, api-client, mock-api, `@repo/ui`, and framework mount libs.
-- **hotel-catalog** carries no react/vue allow at any layer, so framework purity falls out of deny-by-default for free; `@repo/ui` is one flat framework-free element.
+- **app-ui** is a **blind kit** — it may import only `@repo/ui` and its own framework; it never sees screens, the bounded contexts, or contracts. This invariant is what makes merging the design system into one framework-free `@repo/ui` worthwhile.
+- **app-screens** reach `app-ui` + the contexts' `presentation`+`domain` + `@repo/contracts` + framework only — not application, infrastructure, api-client, or `@repo/ui` directly. In particular `app-screens` reaches the commands only through `reservations/presentation`'s mutation factories, never `application` directly.
+- **app-bootstrap** is the only composition root: it wires every context layer, api-client, mock-api, `@repo/ui`, and framework mount libs.
+- **reservations** and **hotel-catalog** carry no react/vue allow at any layer, so framework purity falls out of deny-by-default for free; `@repo/ui` is one flat framework-free element.
 
-## Parity
+## Sharing (formerly Parity — reframed, see ADR 0009)
 
-React and Vue divergence is accepted at the component layer — each app's `src/ui` may differ in inventory and prop shapes. Parity is enforced at the **observable** layer instead (see the parity decision, issue #13):
+The skeleton proved *parity* — two frameworks rendering one identical screen set. As React becomes the backoffice reservations admin and Vue the customer booking app (map #16), that app-level parity is **retired** and replaced by a **sharing** invariant: two frameworks *and two businesses* over one framework-free middle (`@repo/reservations` + `@repo/ui` + `@repo/contracts` + `@repo/api-client`).
 
-- **Visual parity** is bound by the shared `@repo/ui/recipes` + `theme.css`; both app builds emit a **byte-identical** stylesheet.
-- **Behavioral/content parity** is bound by the `packages/e2e` Playwright suite — one spec run against both apps.
+What holds the sharing invariant:
 
-There is no structural cross-app check (no matching-component-set test, no shared prop-contract types).
+- **Design-system parity survives, structurally.** For any component *both* apps render, the CSS the shared `@repo/ui` recipe emits is identical — held by both apps importing the same `@repo/ui/recipes` + `theme.css`. This is a structural consequence, not a checked gate (there is no CSS-diff test).
+- **Shape** is held by deny-by-default **boundary lint** (ADR 0004) — the apps can only reach their allowed edges.
+- **Reuse** is legible in the **dependency graph** — both apps depend on the shared packages; the shared-code thesis is proven by that plus green per-app flows, not by a bespoke "did you import it" gate.
+- **Behavior** is held by **per-app e2e** — `packages/e2e` now carries two app-scoped Playwright projects (`react-admin`: list → drill-down → cancel; `vue-booking`: search → book → confirm), each pinned by `testMatch` to its own app. The single spec that once ran against both apps is gone.
+
+What retired: the **byte-identical full stylesheet** claim (never enforced; impossible once inventories diverge) and the **single shared `packages/e2e` suite** (physically torn down in issue #23 — its old smoke/errors/screenshots specs deleted and replaced by the two per-app suites above). There remains no structural cross-app sameness check (no matching-component-set test, no shared prop-contract types). Supersedes issue #13.
 
 ## How to run
 
 ```bash
 corepack pnpm install
-corepack pnpm dev            # both apps: react :5173, vue :5174 (MSW serves the API)
+corepack pnpm dev            # both apps: react admin :5173, vue customer :5174 (MSW serves the API)
 corepack pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
 corepack pnpm lint           # includes boundary enforcement
 corepack pnpm check-types
 corepack pnpm build
+corepack pnpm test:e2e       # per-app Playwright flows (starts both dev servers itself)
 ```
+
+The e2e suites are separate from `pnpm test` (they need browsers + running dev servers). `test:e2e` runs both app projects; scope to one with `corepack pnpm --filter @repo/e2e exec playwright test --project=react-admin` (or `vue-booking`).
 
 Failure states are URL-triggerable in either app: append `?mock=404`, `?mock=500`, `?mock=network`, or `?mock=timeout`.
 
 ## Decisions
 
-ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006).
+ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006), reservations freeze a booking snapshot (0007), reservations freeze a nightly price / total derived (0008), parity reframe to two-business topology (0009).

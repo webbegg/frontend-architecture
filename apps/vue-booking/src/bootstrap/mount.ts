@@ -2,9 +2,9 @@ import { createApp } from "vue";
 
 import { VueQueryPlugin } from "@tanstack/vue-query";
 
-import { hotelCatalogKey } from "../screens";
+import { hotelCatalogKey, reservationsKey } from "../screens";
 import App from "./App.vue";
-import { queries } from "./dependencies.js";
+import { queries, reservations } from "./dependencies.js";
 import { queryClient } from "./query-client.js";
 import { router } from "./router.js";
 
@@ -22,5 +22,6 @@ export async function mount(selector: string): Promise<void> {
   app.use(router);
   app.use(VueQueryPlugin, { queryClient });
   app.provide(hotelCatalogKey, { queries });
+  app.provide(reservationsKey, reservations);
   app.mount(selector);
 }

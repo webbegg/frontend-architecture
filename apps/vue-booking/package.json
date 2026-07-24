@@ -14,6 +14,7 @@
     "@repo/contracts": "workspace:*",
     "@repo/hotel-catalog": "workspace:*",
     "@repo/mock-api": "workspace:*",
+    "@repo/reservations": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/vue-form": "catalog:vue",
     "@tanstack/vue-query": "catalog:vue",
