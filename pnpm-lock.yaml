@@ -124,21 +124,24 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@repo/hotel-catalog':
         specifier: workspace:*
         version: link:../../packages/hotel-catalog
       '@repo/mock-api':
         specifier: workspace:*
         version: link:../../packages/mock-api
-      '@repo/ui-react':
+      '@repo/ui':
         specifier: workspace:*
-        version: link:../../packages/ui-react
-      '@repo/ui-theme':
-        specifier: workspace:*
-        version: link:../../packages/ui-theme
+        version: link:../../packages/ui
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.3(vite@8.1.5(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))
+      '@tanstack/react-form':
+        specifier: catalog:react
+        version: 1.33.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@tanstack/react-query':
         specifier: catalog:react
         version: 5.101.4(react@19.2.8)
@@ -148,6 +151,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: catalog:react
         version: 6.0.4(vite@8.1.5(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))
+      lucide-react:
+        specifier: catalog:react
+        version: 1.26.0(react@19.2.8)
       react:
         specifier: catalog:react
         version: 19.2.8
@@ -182,21 +188,27 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@repo/hotel-catalog':
         specifier: workspace:*
         version: link:../../packages/hotel-catalog
       '@repo/mock-api':
         specifier: workspace:*
         version: link:../../packages/mock-api
-      '@repo/ui-theme':
+      '@repo/ui':
         specifier: workspace:*
-        version: link:../../packages/ui-theme
-      '@repo/ui-vue':
-        specifier: workspace:*
-        version: link:../../packages/ui-vue
+        version: link:../../packages/ui
+      '@tanstack/vue-form':
+        specifier: catalog:vue
+        version: 1.33.2(vue@3.5.40(typescript@5.9.3))
       '@tanstack/vue-query':
         specifier: catalog:vue
         version: 5.101.4(vue@3.5.40(typescript@5.9.3))
+      lucide-vue-next:
+        specifier: catalog:vue
+        version: 1.0.0(vue@3.5.40(typescript@5.9.3))
       vue:
         specifier: catalog:vue
         version: 3.5.40(typescript@5.9.3)
@@ -344,33 +356,9 @@ importers:
       '@repo/shared-kernel':
         specifier: workspace:*
         version: link:../shared-kernel
-      '@repo/ui-contracts':
+      '@repo/ui':
         specifier: workspace:*
-        version: link:../ui-contracts
-      '@repo/ui-react':
-        specifier: workspace:*
-        version: link:../ui-react
-      '@repo/ui-vue':
-        specifier: workspace:*
-        version: link:../ui-vue
-      '@tanstack/react-form':
-        specifier: catalog:react
-        version: 1.33.2(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@tanstack/react-query':
-        specifier: catalog:react
-        version: 5.101.4(react@19.2.8)
-      '@tanstack/vue-form':
-        specifier: catalog:vue
-        version: 1.33.2(vue@3.5.40(typescript@5.9.3))
-      '@tanstack/vue-query':
-        specifier: catalog:vue
-        version: 5.101.4(vue@3.5.40(typescript@5.9.3))
-      react:
-        specifier: catalog:react
-        version: 19.2.8
-      vue:
-        specifier: catalog:vue
-        version: 3.5.40(typescript@5.9.3)
+        version: link:../ui
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*
@@ -381,9 +369,6 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
-      '@types/react':
-        specifier: catalog:react
-        version: 19.2.2
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
@@ -393,9 +378,6 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.10(@types/node@26.1.1)(msw@2.15.0(@types/node@26.1.1)(typescript@5.9.3))(vite@8.1.5(@types/node@26.1.1)(jiti@2.7.0)(yaml@2.9.0))
-      vue-tsc:
-        specifier: ^3.2.0
-        version: 3.3.7(typescript@5.9.3)
 
   packages/mock-api:
     dependencies:
@@ -439,53 +421,7 @@ importers:
 
   packages/typescript-config: {}
 
-  packages/ui-contracts:
-    devDependencies:
-      '@repo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 5.9.3
-
-  packages/ui-react:
-    dependencies:
-      '@repo/ui-contracts':
-        specifier: workspace:*
-        version: link:../ui-contracts
-      '@repo/ui-recipes':
-        specifier: workspace:*
-        version: link:../ui-recipes
-      lucide-react:
-        specifier: catalog:react
-        version: 1.26.0(react@19.2.8)
-      react:
-        specifier: catalog:react
-        version: 19.2.8
-    devDependencies:
-      '@repo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      '@types/react':
-        specifier: catalog:react
-        version: 19.2.2
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 5.9.3
-
-  packages/ui-recipes:
+  packages/ui:
     dependencies:
       tailwind-merge:
         specifier: 'catalog:'
@@ -493,40 +429,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 3.2.2(tailwind-merge@3.6.0)(tailwindcss@4.3.3)
-    devDependencies:
-      '@repo/eslint-config':
-        specifier: workspace:*
-        version: link:../eslint-config
-      '@repo/typescript-config':
-        specifier: workspace:*
-        version: link:../typescript-config
-      eslint:
-        specifier: 'catalog:'
-        version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
-      typescript:
-        specifier: 'catalog:'
-        version: 5.9.3
-
-  packages/ui-theme:
-    dependencies:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.3
-
-  packages/ui-vue:
-    dependencies:
-      '@repo/ui-contracts':
-        specifier: workspace:*
-        version: link:../ui-contracts
-      '@repo/ui-recipes':
-        specifier: workspace:*
-        version: link:../ui-recipes
-      lucide-vue-next:
-        specifier: catalog:vue
-        version: 1.0.0(vue@3.5.40(typescript@5.9.3))
-      vue:
-        specifier: catalog:vue
-        version: 3.5.40(typescript@5.9.3)
     devDependencies:
       '@repo/eslint-config':
         specifier: workspace:*
@@ -540,9 +445,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
-      vue-tsc:
-        specifier: ^3.2.0
-        version: 3.3.7(typescript@5.9.3)
 
 packages:
 

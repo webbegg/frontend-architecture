@@ -13,8 +13,8 @@ import {
   ResultsScreen,
   RootLayout,
   SearchScreen,
-} from "@repo/hotel-catalog/presentation/react";
-import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation/shared";
+} from "../screens";
+import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation";
 
 // Code-based route tree — no router-plugin codegen. Search-param validation
 // goes through the ONE shared codec, mirroring the Vue router's guard.

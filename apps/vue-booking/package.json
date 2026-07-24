@@ -11,11 +11,13 @@
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
+    "@repo/contracts": "workspace:*",
     "@repo/hotel-catalog": "workspace:*",
     "@repo/mock-api": "workspace:*",
-    "@repo/ui-theme": "workspace:*",
-    "@repo/ui-vue": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@tanstack/vue-form": "catalog:vue",
     "@tanstack/vue-query": "catalog:vue",
+    "lucide-vue-next": "catalog:vue",
     "vue": "catalog:vue",
     "vue-router": "catalog:vue"
   },

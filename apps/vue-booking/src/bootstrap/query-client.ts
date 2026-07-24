@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/vue-query";
 
-import type { ApiError } from "@repo/hotel-catalog/presentation/shared";
+import type { ApiError } from "@repo/hotel-catalog/presentation";
 
 // Every query error IS an ApiError (normalized in the query factories), so
 // retry policy can be typed: an http status (404, 500) won't change on

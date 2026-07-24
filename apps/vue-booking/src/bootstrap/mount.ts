@@ -1,0 +1,26 @@
+import { createApp } from "vue";
+
+import { VueQueryPlugin } from "@tanstack/vue-query";
+
+import { hotelCatalogKey } from "../screens";
+import App from "./App.vue";
+import { queries } from "./dependencies.js";
+import { queryClient } from "./query-client.js";
+import { router } from "./router.js";
+
+// Composition root: start the dev-only mock worker, then create and mount the
+// app. Keeping this in bootstrap lets main.ts stay a thin entry so the `app`
+// boundary element never imports screens or a framework directly.
+export async function mount(selector: string): Promise<void> {
+  // Sanctioned mock path: the worker is the only MSW surface the app touches.
+  if (import.meta.env.DEV) {
+    const { worker } = await import("@repo/mock-api/browser");
+    await worker.start({ onUnhandledRequest: "bypass" });
+  }
+
+  const app = createApp(App);
+  app.use(router);
+  app.use(VueQueryPlugin, { queryClient });
+  app.provide(hotelCatalogKey, { queries });
+  app.mount(selector);
+}

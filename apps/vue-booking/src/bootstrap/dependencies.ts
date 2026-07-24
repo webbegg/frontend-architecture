@@ -4,7 +4,7 @@ import {
   createSearchHotels,
 } from "@repo/hotel-catalog/application";
 import { createHttpHotelRepository } from "@repo/hotel-catalog/infrastructure";
-import { createHotelQueries } from "@repo/hotel-catalog/presentation/shared";
+import { createHotelQueries } from "@repo/hotel-catalog/presentation";
 
 // Composition root: wire api → repository → use-cases → queries. No business
 // rules live here.

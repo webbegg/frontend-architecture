@@ -3,39 +3,36 @@ import boundaries from "eslint-plugin-boundaries";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 
-/**
- * Element model. Order matters: with the default
- * `boundaries/elements-single-match: true`, each file keeps only the FIRST
- * matching descriptor — specific packages first, presentation splits before
- * the generic bounded-context layer capture.
- */
+// Element model. Order matters: with the default
+// `boundaries/elements-single-match: true`, each file keeps only the FIRST
+// matching descriptor. The app-scoped folders (ui / screens / bootstrap) are
+// first-class elements and MUST precede the generic `apps/*` catch-all; the
+// `packages/*/src/presentation` descriptor precedes the generic
+// bounded-context layer capture.
 const elements = [
+  // app-scoped folders BEFORE the generic app catch-all (single-match, first
+  // wins). Framework code lives in the apps now, so deny-by-default follows it
+  // in as three linted elements.
+  { type: "app-ui", pattern: "apps/*/src/ui", capture: ["app"] },
+  { type: "app-screens", pattern: "apps/*/src/screens", capture: ["app"] },
+  { type: "app-bootstrap", pattern: "apps/*/src/bootstrap", capture: ["app"] },
+  // catch-all LAST (e.g. src/main.tsx, src/index.css)
   { type: "app", pattern: "apps/*", capture: ["app"] },
+
+  // packages
   { type: "shared-kernel", pattern: "packages/shared-kernel" },
   { type: "contracts", pattern: "packages/contracts" },
   { type: "api-client", pattern: "packages/api-client" },
   { type: "mock-api", pattern: "packages/mock-api" },
-  { type: "ui-theme", pattern: "packages/ui-theme" },
-  { type: "ui-contracts", pattern: "packages/ui-contracts" },
-  { type: "ui-recipes", pattern: "packages/ui-recipes" },
-  { type: "ui-react", pattern: "packages/ui-react" },
-  { type: "ui-vue", pattern: "packages/ui-vue" },
+  { type: "ui", pattern: "packages/ui" }, // merged, flat, framework-free
+
   // Bounded contexts (hotel-catalog today; future contexts reuse these
-  // descriptors untouched). Presentation sub-folders get their own types so
-  // the React/Vue split is a first-class element property.
+  // descriptors untouched). Presentation is promoted and framework-free — the
+  // React/Vue splits now live in the apps, so there is a single presentation
+  // element.
   {
-    type: "presentation-react",
-    pattern: "packages/*/src/presentation/react",
-    capture: ["context"],
-  },
-  {
-    type: "presentation-vue",
-    pattern: "packages/*/src/presentation/vue",
-    capture: ["context"],
-  },
-  {
-    type: "presentation-shared",
-    pattern: "packages/*/src/presentation/shared",
+    type: "presentation",
+    pattern: "packages/*/src/presentation",
     capture: ["context"],
   },
   // domain | application | infrastructure
@@ -51,6 +48,7 @@ const elements = [
 // every cross-package allow on "@repo/**" bans ../../ traversal for free.
 const viaPkg = (pattern) => ({ dependency: { source: pattern } });
 const SAME_CONTEXT = "{{ from.element.captured.context }}";
+const SAME_APP = "{{ from.element.captured.app }}";
 
 export const boundariesConfig = [
   {
@@ -163,9 +161,12 @@ export const boundariesConfig = [
               },
             },
 
-            // ─── presentation ─────────────────────────────────────────────
+            // ─── presentation (promoted, framework-free) ──────────────────
+            // Same-context application|domain via relative import; the wire +
+            // http + token surfaces via @repo/**. No framework allow → the
+            // context stays framework-free by construction.
             {
-              from: { element: { type: "presentation-shared" } },
+              from: { element: { type: "presentation" } },
               allow: {
                 to: {
                   element: {
@@ -179,96 +180,26 @@ export const boundariesConfig = [
               },
             },
             {
-              from: { element: { type: "presentation-shared" } },
+              from: { element: { type: "presentation" } },
               allow: {
-                to: {
-                  element: { type: "(contracts|api-client|ui-contracts)" },
-                },
+                to: { element: { type: "(contracts|api-client|ui)" } },
                 ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "presentation-react" } },
-              allow: {
-                to: {
-                  element: {
-                    type: "(presentation-shared|layer)",
-                    captured: { context: SAME_CONTEXT },
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: "presentation-react" } },
-              allow: {
-                to: { element: { type: "(ui-react|ui-recipes|ui-contracts|contracts)" } },
-                ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "presentation-react" } },
-              allow: {
-                to: {
-                  module: {
-                    origin: "external",
-                    source: "(react|react-dom|@tanstack/react-*)",
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: "presentation-vue" } },
-              allow: {
-                to: {
-                  element: {
-                    type: "(presentation-shared|layer)",
-                    captured: { context: SAME_CONTEXT },
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: "presentation-vue" } },
-              allow: {
-                to: { element: { type: "(ui-vue|ui-recipes|ui-contracts|contracts)" } },
-                ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "presentation-vue" } },
-              allow: {
-                to: {
-                  module: {
-                    origin: "external",
-                    source: "(vue|@tanstack/vue-*)",
-                  },
-                },
               },
             },
 
-            // ─── the ui-* family ──────────────────────────────────────────
-            // ui-contracts / ui-theme: no allows at all → framework-free by
-            // construction. ui-recipes: tailwind tooling only.
+            // ─── apps: framework code, deny-by-default carried in ─────────
+            // app-ui — the dumb kit. Blind to screens, hotel-catalog,
+            // contracts, api-client; this is the invariant that keeps merging
+            // components into @repo/ui worthwhile.
             {
-              from: { element: { type: "ui-recipes" } },
+              from: { element: { type: "app-ui" } },
               allow: {
-                to: {
-                  module: {
-                    origin: "external",
-                    source: "(tailwind-variants|tailwind-merge)",
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: "ui-react" } },
-              allow: {
-                to: { element: { type: "(ui-contracts|ui-recipes|ui-theme)" } },
+                to: { element: { type: "ui" } },
                 ...viaPkg("@repo/**"),
               },
             },
             {
-              from: { element: { type: "ui-react" } },
+              from: { element: { type: "app-ui", captured: { app: "react-*" } } },
               allow: {
                 to: {
                   module: {
@@ -280,14 +211,7 @@ export const boundariesConfig = [
               },
             },
             {
-              from: { element: { type: "ui-vue" } },
-              allow: {
-                to: { element: { type: "(ui-contracts|ui-recipes|ui-theme)" } },
-                ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "ui-vue" } },
+              from: { element: { type: "app-ui", captured: { app: "vue-*" } } },
               allow: {
                 to: {
                   module: {
@@ -298,20 +222,185 @@ export const boundariesConfig = [
                 },
               },
             },
-            // React↔Vue isolation already falls out of deny-by-default; these
-            // add loud, specific messages. Later policies win, so keep last.
+
+            // app-screens — the framework slice. Reaches its own app-ui plus
+            // hotel-catalog presentation + domain + contracts. DENY (by
+            // omission) application, infrastructure, api-client, mock-api, ui —
+            // tokens arrive via app-ui or presentation, never directly.
             {
-              from: { element: { type: "(ui-react|presentation-react)" } },
+              from: { element: { type: "app-screens" } },
+              allow: {
+                to: {
+                  element: { type: "app-ui", captured: { app: SAME_APP } },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app-screens" } },
+              allow: {
+                to: { element: { type: "presentation" } },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: { element: { type: "app-screens" } },
+              allow: {
+                to: { element: { type: "layer", captured: { layer: "domain" } } },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: { element: { type: "app-screens" } },
+              allow: {
+                to: { element: { type: "contracts" } },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: {
+                element: { type: "app-screens", captured: { app: "react-*" } },
+              },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(react|react-dom|@tanstack/react-*)",
+                  },
+                },
+              },
+            },
+            {
+              from: {
+                element: { type: "app-screens", captured: { app: "vue-*" } },
+              },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(vue|@tanstack/vue-*)",
+                  },
+                },
+              },
+            },
+
+            // app-bootstrap — the composition root. Wires app-ui + app-screens
+            // to every hotel-catalog layer and the shared packages, plus the
+            // sanctioned dynamic @repo/mock-api/browser (an element allow).
+            {
+              from: { element: { type: "app-bootstrap" } },
+              allow: {
+                to: {
+                  element: {
+                    type: "(app-ui|app-screens)",
+                    captured: { app: SAME_APP },
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app-bootstrap" } },
+              allow: {
+                to: {
+                  element: {
+                    type: "(layer|presentation|api-client|mock-api|contracts|shared-kernel|ui)",
+                  },
+                },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: {
+                element: { type: "app-bootstrap", captured: { app: "react-*" } },
+              },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
+                  },
+                },
+              },
+            },
+            {
+              from: {
+                element: { type: "app-bootstrap", captured: { app: "vue-*" } },
+              },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(vue|vue-router|@tanstack/vue-*|vite|@vitejs/*)",
+                  },
+                },
+              },
+            },
+
+            // app — catch-all (e.g. src/main.tsx). Keep thin: it composes the
+            // app-bootstrap entry and mounts with its own framework lib only.
+            {
+              from: { element: { type: "app" } },
+              allow: {
+                to: {
+                  element: { type: "app-bootstrap", captured: { app: SAME_APP } },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app", captured: { app: "react-*" } } },
+              allow: {
+                to: {
+                  module: { origin: "external", source: "(react|react-dom)" },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app", captured: { app: "vue-*" } } },
+              allow: {
+                to: { module: { origin: "external", source: "vue" } },
+              },
+            },
+
+            // ─── @repo/ui (merged, flat, framework-free) ──────────────────
+            // Tailwind tooling only; no react/vue allow → framework-free by
+            // construction. Internal tokens/recipes/theme purity is convention.
+            {
+              from: { element: { type: "ui" } },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(tailwind-variants|tailwind-merge)",
+                  },
+                },
+              },
+            },
+
+            // React↔Vue isolation already falls out of deny-by-default; these
+            // add loud, specific messages, re-keyed to app scope now that the
+            // framework code lives in the apps. Later policies win, so keep
+            // last.
+            {
+              from: {
+                element: {
+                  type: "(app-ui|app-screens)",
+                  captured: { app: "react-*" },
+                },
+              },
               disallow: {
                 to: {
                   module: { origin: "external", source: "(vue|vue-*|@vue/*)" },
                 },
               },
               message:
-                "React packages must not import Vue ({{ to.module.source }})",
+                "React apps must not import Vue ({{ to.module.source }})",
             },
             {
-              from: { element: { type: "(ui-vue|presentation-vue)" } },
+              from: {
+                element: {
+                  type: "(app-ui|app-screens)",
+                  captured: { app: "vue-*" },
+                },
+              },
               disallow: {
                 to: {
                   module: {
@@ -321,7 +410,7 @@ export const boundariesConfig = [
                 },
               },
               message:
-                "Vue packages must not import React ({{ to.module.source }})",
+                "Vue apps must not import React ({{ to.module.source }})",
             },
 
             // ─── leaf packages ────────────────────────────────────────────
@@ -358,55 +447,6 @@ export const boundariesConfig = [
               },
             },
             // api-client must never know mock-api exists: no allow → denied.
-
-            // ─── apps are composition roots ───────────────────────────────
-            // No ky/zod/msw in the external allow-lists: apps stay thin (#7).
-            // The dynamic import of @repo/mock-api/browser is the sanctioned
-            // mock path (element allow, not external).
-            {
-              from: { element: { type: "app", captured: { app: "react-*" } } },
-              allow: {
-                to: {
-                  element: {
-                    type: "(layer|presentation-shared|presentation-react|ui-react|ui-recipes|ui-contracts|ui-theme|api-client|mock-api|contracts|shared-kernel)",
-                  },
-                },
-                ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "app", captured: { app: "react-*" } } },
-              allow: {
-                to: {
-                  module: {
-                    origin: "external",
-                    source: "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
-                  },
-                },
-              },
-            },
-            {
-              from: { element: { type: "app", captured: { app: "vue-*" } } },
-              allow: {
-                to: {
-                  element: {
-                    type: "(layer|presentation-shared|presentation-vue|ui-vue|ui-recipes|ui-contracts|ui-theme|api-client|mock-api|contracts|shared-kernel)",
-                  },
-                },
-                ...viaPkg("@repo/**"),
-              },
-            },
-            {
-              from: { element: { type: "app", captured: { app: "vue-*" } } },
-              allow: {
-                to: {
-                  module: {
-                    origin: "external",
-                    source: "(vue|vue-router|@tanstack/vue-*|vite|@vitejs/*)",
-                  },
-                },
-              },
-            },
           ],
         },
       ],
