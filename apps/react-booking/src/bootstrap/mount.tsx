@@ -4,8 +4,8 @@ import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 
-import { HotelCatalogProvider } from "../screens";
-import { queries } from "./dependencies";
+import { ReservationsProvider } from "../screens";
+import { mutations, queries } from "./dependencies";
 import { queryClient } from "./query-client";
 import { router } from "./router";
 
@@ -23,9 +23,9 @@ export async function mount(rootElement: HTMLElement): Promise<void> {
   createRoot(rootElement).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
-        <HotelCatalogProvider queries={queries}>
+        <ReservationsProvider queries={queries} mutations={mutations}>
           <RouterProvider router={router} />
-        </HotelCatalogProvider>
+        </ReservationsProvider>
       </QueryClientProvider>
     </StrictMode>,
   );

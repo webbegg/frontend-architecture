@@ -137,6 +137,22 @@ export const separatorRecipe = tv({
   base: "border-0 border-t border-border",
 });
 
+// Semantic status pill (§11): the app-ui badge maps a presentation StatusTone
+// onto one of these Tone slots — the domain status never carries a color.
+export const badgeRecipe = tv({
+  base: "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium",
+  variants: {
+    tone: {
+      neutral: "bg-surface-hover text-muted",
+      primary: "bg-selected text-primary",
+      success: "bg-success/15 text-success",
+      warning: "bg-warning/15 text-warning",
+      danger: "bg-danger/15 text-danger",
+    },
+  },
+  defaultVariants: { tone: "neutral" },
+});
+
 /* ------------------------------ booking components ----------------------- */
 
 export const dateInputRecipe = tv({

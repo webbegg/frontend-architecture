@@ -37,7 +37,6 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# Playwright (regenerable; §14 screenshot pairs go on the acceptance issue)
+# Playwright (regenerable)
 test-results/
 playwright-report/
-packages/e2e/screenshots/

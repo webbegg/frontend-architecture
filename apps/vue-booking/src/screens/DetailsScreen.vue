@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/vue-query";
 import type { ApiError } from "@repo/hotel-catalog/presentation";
 import {
   AmenityList,
+  Button,
   Container,
   ErrorState,
   HotelGallery,
@@ -27,14 +28,39 @@ import {
   hotelToDetailsHeaderProps,
   roomTypeToCardProps,
 } from "@repo/hotel-catalog/presentation";
+import { formatMoney } from "@repo/reservations/presentation";
 import { useHotelCatalog } from "./context.js";
+import { useReservations } from "./reservations-context.js";
 
 const props = defineProps<{
   hotelId: HotelId;
   criteria: SearchCriteria | null;
+  // Router-agnostic navigation seam (cf. SearchScreen.onSubmitNavigate).
+  onNavigate: (path: string) => void;
 }>();
 
 const { queries } = useHotelCatalog();
+const { rateForRoom } = useReservations();
+
+// Each room quotes its frozen nightly rate from the customer app's price origin
+// (bootstrap/room-rates) — the catalog carries no price.
+function priceLabel(roomTypeId: string): string {
+  return formatMoney(rateForRoom(roomTypeId));
+}
+
+// Select → the booking flow, carrying the Trip Context in the query string.
+// With no dates on this page (a direct link), booking has no Trip Context to
+// freeze, so we bounce to search to choose dates first (#21's no-dates call).
+function selectRoom(roomTypeId: string): void {
+  if (!props.criteria) {
+    props.onNavigate("/");
+    return;
+  }
+  const query = new URLSearchParams(
+    encodeSearchCriteria(props.criteria),
+  ).toString();
+  props.onNavigate(`/hotels/${props.hotelId}/book/${roomTypeId}?${query}`);
+}
 
 const { data, error, isPending, refetch } = useQuery(
   computed(() => queries.detail(props.hotelId)),
@@ -106,11 +132,18 @@ const tripContext = computed(() =>
 
         <Stack gap="md">
           <Text as="h2" size="lg" weight="semibold">Room types</Text>
-          <RoomCard
-            v-for="roomType in data.roomTypes"
-            :key="roomType.id"
-            v-bind="roomTypeToCardProps(roomType)"
-          />
+          <Stack v-for="roomType in data.roomTypes" :key="roomType.id" gap="sm">
+            <RoomCard v-bind="roomTypeToCardProps(roomType)" />
+            <Inline gap="sm" class="items-center justify-between">
+              <Text as="span" weight="semibold">
+                {{ priceLabel(roomType.id) }}
+                <Text as="span" size="sm" tone="muted">/ night</Text>
+              </Text>
+              <Button tone="primary" size="sm" @click="selectRoom(roomType.id)">
+                Select
+              </Button>
+            </Inline>
+          </Stack>
         </Stack>
       </template>
     </Stack>

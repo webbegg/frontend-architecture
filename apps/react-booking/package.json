@@ -11,16 +11,14 @@
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
-    "@repo/contracts": "workspace:*",
-    "@repo/hotel-catalog": "workspace:*",
     "@repo/mock-api": "workspace:*",
+    "@repo/reservations": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tailwindcss/vite": "catalog:",
-    "@tanstack/react-form": "catalog:react",
     "@tanstack/react-query": "catalog:react",
     "@tanstack/react-router": "catalog:react",
+    "@tanstack/react-table": "catalog:react",
     "@vitejs/plugin-react": "catalog:react",
-    "lucide-react": "catalog:react",
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "vite": "catalog:"

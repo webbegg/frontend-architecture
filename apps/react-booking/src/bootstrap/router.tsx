@@ -4,24 +4,24 @@ import {
   createRoute,
   createRouter,
   redirect,
-  useNavigate,
 } from "@tanstack/react-router";
 
-import { toHotelId } from "@repo/hotel-catalog/domain";
-import {
-  DetailsScreen,
-  ResultsScreen,
-  RootLayout,
-  SearchScreen,
-} from "../screens";
-import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation";
+import { toReservationId } from "@repo/reservations/domain";
 
-// Code-based route tree — no router-plugin codegen. Search-param validation
-// goes through the ONE shared codec, mirroring the Vue router's guard.
+import {
+  ReservationDetailScreen,
+  ReservationsListScreen,
+  RootLayout,
+} from "../screens";
+
+// Code-based route tree — no router-plugin codegen. Three surfaces: the
+// reservations list, its /reservations/$id drill-down, and "/" which redirects
+// into the list. The route (composition root) brands the raw path param into a
+// ReservationId before handing it to the screen — mirrors the Vue router.
 
 const rootRoute = createRootRoute({
   component: () => (
-    <RootLayout appName="React Booking">
+    <RootLayout>
       <Outlet />
     </RootLayout>
   ),
@@ -30,69 +30,32 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: (search: Record<string, unknown>) => search,
-  component: IndexComponent,
-});
-
-function IndexComponent() {
-  const search = indexRoute.useSearch();
-  const navigate = useNavigate();
-  // The "Edit search" round-trip: valid params prefill the form, anything
-  // else renders the pristine defaults.
-  const initialCriteria = decodeSearchCriteria(search);
-  return (
-    <SearchScreen
-      initialCriteria={initialCriteria}
-      onSubmitNavigate={(queryString) => {
-        // The codec produced the string params; /search re-decodes them.
-        void navigate({
-          to: "/search",
-          search: Object.fromEntries(new URLSearchParams(queryString)),
-        });
-      }}
-    />
-  );
-}
-
-const searchRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/search",
-  validateSearch: (search: Record<string, unknown>) => search,
-  // Parity surface with the Vue guard: missing/invalid criteria → back home.
-  // (Decode happens on the raw location — a null return from validateSearch
-  // would be coerced to {} by the router and never reach beforeLoad.)
-  beforeLoad: ({ location }) => {
-    if (decodeSearchCriteria(location.search) === null) {
-      throw redirect({ to: "/" });
-    }
+  beforeLoad: () => {
+    throw redirect({ to: "/reservations" });
   },
-  component: SearchResultsComponent,
 });
 
-function SearchResultsComponent() {
-  const criteria = decodeSearchCriteria(searchRoute.useSearch());
-  if (criteria === null) return null; // beforeLoad already redirected
-  return <ResultsScreen criteria={criteria} />;
-}
-
-const detailsRoute = createRoute({
+const reservationsRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/hotels/$hotelId",
-  validateSearch: (search: Record<string, unknown>) =>
-    decodeSearchCriteria(search),
-  component: DetailsComponent,
+  path: "/reservations",
+  component: ReservationsListScreen,
 });
 
-function DetailsComponent() {
-  const { hotelId } = detailsRoute.useParams();
-  const criteria = detailsRoute.useSearch();
-  return <DetailsScreen hotelId={toHotelId(hotelId)} criteria={criteria} />;
+const reservationDetailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reservations/$id",
+  component: ReservationDetailRoute,
+});
+
+function ReservationDetailRoute() {
+  const { id } = reservationDetailRoute.useParams();
+  return <ReservationDetailScreen id={toReservationId(id)} />;
 }
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
-  searchRoute,
-  detailsRoute,
+  reservationsRoute,
+  reservationDetailRoute,
 ]);
 
 export const router = createRouter({ routeTree });

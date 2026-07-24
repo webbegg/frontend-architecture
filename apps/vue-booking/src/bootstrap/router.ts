@@ -2,7 +2,10 @@ import { createRouter, createWebHistory } from "vue-router";
 
 import { toHotelId } from "@repo/hotel-catalog/domain";
 import { decodeSearchCriteria } from "@repo/hotel-catalog/presentation";
+import { toReservationId } from "@repo/reservations/domain";
 import {
+  BookingScreen,
+  ConfirmationScreen,
   DetailsScreen,
   ResultsScreen,
   SearchScreen,
@@ -38,6 +41,32 @@ export const router = createRouter({
       props: (route) => ({
         hotelId: toHotelId(String(route.params.hotelId)),
         criteria: decodeSearchCriteria(route.query),
+        onNavigate: (path: string) => {
+          void router.push(path);
+        },
+      }),
+    },
+    {
+      path: "/hotels/:hotelId/book/:roomTypeId",
+      component: BookingScreen,
+      // Booking needs the Trip Context to freeze the snapshot; no dates → bounce
+      // to search, so the screen's `criteria` is guaranteed non-null.
+      beforeEnter: (to) =>
+        decodeSearchCriteria(to.query) === null ? { path: "/" } : true,
+      props: (route) => ({
+        hotelId: toHotelId(String(route.params.hotelId)),
+        roomTypeId: String(route.params.roomTypeId),
+        criteria: decodeSearchCriteria(route.query),
+        onNavigate: (path: string) => {
+          void router.push(path);
+        },
+      }),
+    },
+    {
+      path: "/reservations/:id",
+      component: ConfirmationScreen,
+      props: (route) => ({
+        id: toReservationId(String(route.params.id)),
       }),
     },
   ],
