@@ -110,6 +110,11 @@ TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vi
 Dependency versions are pinned once in the pnpm catalog (`pnpm-workspace.yaml`), with a
 separate catalog per framework so the two apps cannot drift apart.
 
+## Roadmap
+
+The path to 1.0 (a Hono backend, a UI vocabulary decision, a live demo) is in
+[ROADMAP.md](./ROADMAP.md).
+
 ## License
 
 [MIT](./LICENSE) © Marcos Juan
