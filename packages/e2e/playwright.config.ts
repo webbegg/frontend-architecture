@@ -22,6 +22,9 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     ...devices["Desktop Chrome"],
+    // Optional: PW_CHANNEL=chrome runs against an installed Chrome instead of
+    // the Playwright-managed Chromium.
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
     viewport: { width: 1280, height: 800 },
   },
   // testMatch pins each project to one app's spec: the react-admin project never
@@ -41,12 +44,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `corepack pnpm --filter react-booking exec vite --port ${REACT_PORT} --strictPort`,
+      command: `pnpm --filter react-booking exec vite --port ${REACT_PORT} --strictPort`,
       port: REACT_PORT,
       reuseExistingServer: true,
     },
     {
-      command: `corepack pnpm --filter vue-booking exec vite --port ${VUE_PORT} --strictPort`,
+      command: `pnpm --filter vue-booking exec vite --port ${VUE_PORT} --strictPort`,
       port: VUE_PORT,
       reuseExistingServer: true,
     },

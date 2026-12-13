@@ -1,158 +1,115 @@
 # frontend-architecture
 
-A pnpm + Turborepo monorepo: two apps in two frameworks, two businesses, over
-one shared framework-free domain. See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for
-the topology, dependency rules, and design decisions (`docs/adr/`).
+[![CI](https://github.com/webbegg/frontend-architecture/actions/workflows/ci.yml/badge.svg)](https://github.com/webbegg/frontend-architecture/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-## What's inside?
+**Two frameworks, two businesses, one framework-free domain.**
+A hotel-reservations exercise in frontend architecture: a React 19 backoffice
+admin and a Vue 3.5 customer booking app share one bounded context, one
+Zod-validated API client and one design system. No React or Vue code lives in
+the shared packages, and ESLint enforces that rule instead of code review.
 
-### Apps
+![React admin and Vue customer app side by side, dark theme](./docs/screenshots/hero.png)
 
-- `react-booking`: the backoffice **reservations admin** (React 19 + TanStack Router/Query/Table)
-- `vue-booking`: the customer **booking app** (Vue 3.5 + Vue Router + TanStack Query/Form)
+## The idea
 
-### Packages
+Most "same app in two frameworks" demos prove that both frameworks can render
+the same screens. This one tests something harder: whether the **domain** can be
+written once, with no framework in it, and still serve two different products.
 
-- `@repo/reservations`: the shared bounded context — domain / application / infrastructure / presentation (framework-free)
-- `@repo/hotel-catalog`: the customer-side search/details context (framework-free; Vue app only)
-- `@repo/ui`: the design system — tokens, tailwind-variants recipes, theme (framework-free)
-- `@repo/shared-kernel`, `@repo/contracts`, `@repo/api-client`, `@repo/mock-api`: shared kernel, Zod wire schemas, HTTP client, MSW mock backend
-- `@repo/e2e`: per-app Playwright suites
-- `@repo/eslint-config`: `eslint` configurations (incl. deny-by-default boundaries)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- **Vue** is the customer booking app: search → results → hotel details → book → confirmation. It writes: each booking mints a reservation.
+- **React** is the backoffice reservations admin: list → drill-down → cancel. It reads and cancels.
+- Both talk to the same `@repo/reservations` context. A reservation freezes a **booking snapshot** (hotel, room, nightly rate, dates, guest) at booking time, so the admin never has to join live catalog data ([ADR 0007](./docs/adr/0007-reservations-freeze-a-booking-snapshot.md)).
+- Everything runs in the browser with [MSW](https://mswjs.dev) as the mock backend. Requests are real HTTP calls through `ky`, validated by Zod, so the full stack is exercised without a server.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+## Screenshots
 
-### Utilities
+| Customer booking (Vue) | Reservations admin (React) |
+| --- | --- |
+| ![Search results](./docs/screenshots/vue-results.png) | ![Reservations list](./docs/screenshots/react-reservations.png) |
+| ![Booking form](./docs/screenshots/vue-booking.png) | ![Reservation detail with cancel](./docs/screenshots/react-reservation-detail.png) |
 
-This Turborepo has some additional tools already setup for you:
+All data is fictional and comes from the mock fixtures in `packages/mock-api`.
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+## Run it
 
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+Requires Node ≥ 22.13 and [pnpm](https://pnpm.io) (the version is pinned in `packageManager`).
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install
+pnpm dev
 ```
 
-Without global `turbo`, use your package manager:
+| App | URL |
+| --- | --- |
+| React reservations admin | <http://localhost:5173> |
+| Vue customer booking | <http://localhost:5174> |
+
+Failure states can be triggered from the URL in either app: append `?mock=404`,
+`?mock=500`, `?mock=network` or `?mock=timeout`.
+
+## Architecture
+
+```text
+apps/
+  react-booking/   backoffice admin — React 19, TanStack Router / Query / Table
+  vue-booking/     customer booking — Vue 3.5, Vue Router, TanStack Query / Form
+packages/          framework-free, shared
+  reservations/    bounded context: domain → application → infrastructure → presentation
+  hotel-catalog/   customer-side search and details context (Vue app only)
+  ui/              design system: tokens, tailwind-variants recipes, light/dark theme
+  shared-kernel/   branded ids, TripContext value object
+  contracts/       Zod wire schemas
+  api-client/      ky factory + typed ApiError taxonomy
+  mock-api/        MSW handlers, fixtures, ?mock= scenarios
+  e2e/             Playwright, one suite per app
+  eslint-config/   flat configs incl. deny-by-default boundaries
+```
+
+```text
+app bootstrap (composition root) ─→ app screens ─→ app ui (blind kit) ─→ @repo/ui
+                                        │
+                                        └─→ context/presentation + domain
+context:  presentation → application → domain → shared-kernel
+          infrastructure (implements the port) → api-client → contracts → zod
+```
+
+Key rules, all enforced by lint with a deny-by-default policy
+([ADR 0004](./docs/adr/0004-deny-by-default-boundaries.md)):
+
+- **Domain is pure.** It imports only `shared-kernel`; the bounded contexts carry no React or Vue allowance at any layer.
+- **UI kits are blind.** Components in `apps/*/src/ui` receive props only and never see screens, contexts or contracts.
+- **Composition happens once.** Only each app's `bootstrap` wires layers together.
+- **No deep imports.** `exports` maps, `NodeNext` resolution and the lint rules all forbid reaching into another package's internals.
+
+The boundary rules have their own tests (`packages/eslint-config/boundaries.test.mjs`), so
+a loosened policy turns the suite red. The full topology and rationale are in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md); decisions are recorded as nine ADRs in
+[`docs/adr/`](./docs/adr).
+
+## Tests
 
 ```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
+pnpm lint          # includes boundary enforcement
+pnpm check-types
+pnpm test          # 138 Vitest tests: domain, application, mappers, contracts, API client, boundaries
+pnpm build
+pnpm test:e2e      # 5 Playwright flows; starts both dev servers itself
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+`test:e2e` needs a Playwright browser (`pnpm --filter @repo/e2e exec playwright install chromium`).
+Set `PW_CHANNEL=chrome` to use an installed Chrome instead. The README
+screenshots are regenerated with `pnpm screenshots` while `pnpm dev` is running.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+CI runs lint, type-check, unit tests and build, then the e2e suite, on every push and pull request.
 
-```sh
-turbo build --filter=react-booking
-```
+## Stack
 
-Without global `turbo`:
+TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vite 8 · Tailwind CSS 4 + tailwind-variants · Zod 4 · ky · MSW · Vitest · Playwright · pnpm workspaces + Turborepo · ESLint (boundaries plugin)
 
-```sh
-npx turbo build --filter=react-booking
-pnpm exec turbo build --filter=react-booking
-pnpm exec turbo build --filter=react-booking
-```
+Dependency versions are pinned once in the pnpm catalog (`pnpm-workspace.yaml`), with a
+separate catalog per framework so the two apps cannot drift apart.
 
-### Develop
+## License
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=vue-booking
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=vue-booking
-pnpm exec turbo dev --filter=vue-booking
-pnpm exec turbo dev --filter=vue-booking
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+[MIT](./LICENSE) © Marcos Juan

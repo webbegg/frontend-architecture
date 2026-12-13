@@ -107,16 +107,16 @@ What retired: the **byte-identical full stylesheet** claim (never enforced; impo
 ## How to run
 
 ```bash
-corepack pnpm install
-corepack pnpm dev            # both apps: react admin :5173, vue customer :5174 (MSW serves the API)
-corepack pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
-corepack pnpm lint           # includes boundary enforcement
-corepack pnpm check-types
-corepack pnpm build
-corepack pnpm test:e2e       # per-app Playwright flows (starts both dev servers itself)
+pnpm install
+pnpm dev            # both apps: react admin :5173, vue customer :5174 (MSW serves the API)
+pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
+pnpm lint           # includes boundary enforcement
+pnpm check-types
+pnpm build
+pnpm test:e2e       # per-app Playwright flows (starts both dev servers itself)
 ```
 
-The e2e suites are separate from `pnpm test` (they need browsers + running dev servers). `test:e2e` runs both app projects; scope to one with `corepack pnpm --filter @repo/e2e exec playwright test --project=react-admin` (or `vue-booking`).
+The e2e suites are separate from `pnpm test` (they need browsers + running dev servers). `test:e2e` runs both app projects; scope to one with `pnpm --filter @repo/e2e exec playwright test --project=react-admin` (or `vue-booking`).
 
 Failure states are URL-triggerable in either app: append `?mock=404`, `?mock=500`, `?mock=network`, or `?mock=timeout`.
 
