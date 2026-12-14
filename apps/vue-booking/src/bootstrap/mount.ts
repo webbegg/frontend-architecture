@@ -13,7 +13,9 @@ import { router } from "./router.js";
 // boundary element never imports screens or a framework directly.
 export async function mount(selector: string): Promise<void> {
   // Sanctioned mock path: the worker is the only MSW surface the app touches.
-  if (import.meta.env.DEV) {
+  // Dev talks to the Hono server through the Vite proxy by default;
+  // VITE_USE_MOCK=1 serves MSW instead (#28).
+  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) {
     const { worker } = await import("@repo/mock-api/browser");
     await worker.start({ onUnhandledRequest: "bypass" });
   }

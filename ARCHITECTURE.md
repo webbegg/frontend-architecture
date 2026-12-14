@@ -93,7 +93,7 @@ apps/api/src/app ─→ hono + @repo/contracts (validation) + the contexts' doma
 Reservations flow — the customer writes, the admin reads and cancels, over one frozen snapshot:
 
 ```text
-Vue booking  → create mutation → CreateReservation → HttpReservationRepository → MSW   (freezes the snapshot)
+Vue booking  → create mutation → CreateReservation → HttpReservationRepository → Hono or MSW   (freezes the snapshot)
 React admin  → list/detail query + cancel mutation → Get/List/CancelReservation → …    (reads the frozen snapshot)
                                                           └ DTO↔domain mapper (infrastructure — the only both-sides layer)
 screen ← ReservationRowProps / ReservationDetailProps ← prop-mappers ← reservations/presentation
@@ -124,18 +124,24 @@ What retired: the **byte-identical full stylesheet** claim (never enforced; impo
 
 ```bash
 pnpm install
-pnpm dev            # react admin :5173, vue customer :5174 (MSW serves their API), Hono api :8787
+pnpm dev            # react admin :5173, vue customer :5174, Hono api :8787 (the apps reach it via the Vite /api proxy)
+VITE_USE_MOCK=1 pnpm dev   # the same, but MSW answers /api in the browser
 pnpm --filter @repo/api dev   # only the Hono server (PORT overrides 8787)
 pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
 pnpm lint           # includes boundary enforcement
 pnpm check-types
 pnpm build
-pnpm test:e2e       # per-app Playwright flows (starts both dev servers itself)
+pnpm test:e2e       # per-app Playwright flows on MSW (starts both dev servers itself)
+pnpm test:e2e:hono  # the same flows on live Hono, one fresh server per app
 ```
 
 The e2e suites are separate from `pnpm test` (they need browsers + running dev servers). `test:e2e` runs both app projects; scope to one with `pnpm --filter @repo/e2e exec playwright test --project=react-admin` (or `vue-booking`).
 
-Failure states are URL-triggerable in either app: append `?mock=404`, `?mock=500`, `?mock=network`, or `?mock=timeout`.
+### Three drivers, two backends in dev
+
+`pnpm dev` runs the whole stack on the real domain: each Vite dev server proxies `/api` to the Hono server (`PORT`, default 8787, moves both ends), so the apps keep their relative `baseUrl` and stay same-origin. With `VITE_USE_MOCK=1` the MSW worker starts in the app shell and answers `/api` before the proxy is reached. The server is strict where the mock is lenient (ADR 0010 lists the divergences), and its in-memory store resets on restart.
+
+Failure states are URL-triggerable in either app on MSW: append `?mock=404`, `?mock=500`, `?mock=network`, or `?mock=timeout`. The server has no failure injection.
 
 ## Decisions
 

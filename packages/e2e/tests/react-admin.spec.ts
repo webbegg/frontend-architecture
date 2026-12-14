@@ -4,9 +4,11 @@ import { expect, test } from "@playwright/test";
 // React app. List the seeded reservations, drill into one, cancel it, and see
 // the cancel reflected. Nothing here asserts anything about the Vue app.
 //
-// Each test starts on a fresh page, so MSW re-seeds its in-memory store (three
-// fixtures: two confirmed, one already cancelled) — the cancel in one test never
-// leaks into another.
+// On MSW each test starts on a fresh page, so the worker re-seeds its in-memory
+// store (three fixtures: two confirmed, one already cancelled) and the cancel in
+// one test never leaks into another. On Hono (E2E_BACKEND=hono) the server
+// keeps state across tests, so no assertion here depends on another test's
+// cancel: the count stays 3 and res-opo-003 was cancelled in the seed.
 
 test("/ redirects to the reservations list and shows the seeds", async ({
   page,

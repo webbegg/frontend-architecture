@@ -1,8 +1,9 @@
-// Regenerates the README screenshots in docs/screenshots (dark theme, MSW
+// Regenerates the README screenshots in docs/screenshots (dark theme, seed
 // fixtures only — every name, email and hotel is fictional).
 //
-// Needs both dev servers running (`pnpm dev`: React admin :5173, Vue customer
-// :5174). Run from the repo root:
+// Needs both dev servers running on fresh seed data (`VITE_USE_MOCK=1 pnpm dev`
+// for MSW, or a freshly started `pnpm dev` on Hono: React admin :5173, Vue
+// customer :5174). Run from the repo root:
 //
 //   pnpm --filter @repo/e2e screenshots
 //

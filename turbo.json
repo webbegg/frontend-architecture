@@ -19,7 +19,7 @@
     "dev": {
       "cache": false,
       "persistent": true,
-      "env": ["PORT"]
+      "env": ["PORT", "VITE_USE_MOCK"]
     }
   }
 }

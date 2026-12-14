@@ -37,6 +37,7 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "test:e2e": "pnpm --filter @repo/e2e test:e2e",
+    "test:e2e:hono": "E2E_BACKEND=hono pnpm --filter @repo/e2e test:e2e",
     "screenshots": "pnpm --filter @repo/e2e screenshots",
     "format": "prettier --write \"**/*.{ts,tsx,vue,md,css}\"",
     "check-types": "turbo run check-types"
