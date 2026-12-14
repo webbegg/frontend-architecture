@@ -8,6 +8,9 @@ Two applications, two businesses, one shared framework-free middle. **Vue is the
 
 ```text
 apps/
+├── api/                    # the server driver: Hono over the real domain (ADR 0010)
+│   └── src/                # app (6 routes + error envelope), http (validation, wire
+│                           # projections), dependencies (composition root), index (boot)
 ├── react-booking/          # backoffice admin — Vite + React 19 + TanStack Router/Query/Table
 │   └── src/
 │       ├── bootstrap/      # composition root: mount, dependencies, query-client, router
@@ -27,7 +30,8 @@ packages/                   # only cleanly-shared, framework-free code (NO react
 │       │                   # (ADR 0007), frozen nightly rate + derived total (ADR 0008),
 │       │                   # branded ids, canCancel/cancel policy
 │       ├── application/    # create/cancel commands + get/list queries over a repository port
-│       ├── infrastructure/ # HttpReservationRepository + DTO↔domain mappers (§ the only both-sides layer)
+│       ├── infrastructure/ # HttpReservationRepository (clients), InMemoryReservationRepository
+│       │                   # (the server), DTO↔domain mappers (§ the only both-sides layer)
 │       └── presentation/   # query keys/options, mutation factories, prop-mappers reading the
 │                           # frozen snapshot, buildBookingSnapshot (write-path), money/date format
 ├── hotel-catalog/          # customer-only bounded context (search/results/details) — Vue app only
@@ -36,11 +40,13 @@ packages/                   # only cleanly-shared, framework-free code (NO react
 │   └── src/
 │       ├── tokens.ts       # Space/Tone/ComponentSize/IconName — @repo/ui/tokens
 │       ├── recipes.ts      # tailwind-variants recipes, one per component (incl. badgeRecipe)
-│       └── theme.css       # Tailwind v4 semantic tokens, light/dark
+│       └── theme.css       # Tailwind v4 semantic tokens, light/dark; daisyUI's theme mapped onto
+│                           # the same tokens (plumbing for the UI vocabulary decision, map #34)
 ├── shared-kernel/          # Brand<T, B> utility type + TripContext value object
 ├── contracts/              # Zod wire schemas (hotel + reservation + shared) — depends on zod only
 ├── api-client/             # ky factory + ApiError taxonomy
-├── mock-api/               # MSW handlers + fixtures (hotels + reservation seeds) + ?mock= scenarios
+├── fixtures/               # seed data (hotels + reservations) as contract DTOs, shared by both backends (ADR 0011)
+├── mock-api/               # MSW handlers over @repo/fixtures + ?mock= scenarios
 ├── e2e/                    # Playwright — per-app suites: react-admin + vue-booking (ADR 0009)
 ├── eslint-config/          # flat configs incl. deny-by-default boundaries
 └── typescript-config/      # NodeNext, strict
@@ -75,6 +81,15 @@ presentation ─→ application ─→ domain ─→ shared-kernel
      └─→ contracts, @repo/ui/tokens
 ```
 
+The server driver (ADR 0010) is the third framework bound to the same middle. Its composition root maps the shared seed into in-memory adapters that run the real domain:
+
+```text
+apps/api/src/dependencies ─→ @repo/{reservations,hotel-catalog}/{application, infrastructure}
+                         └─→ @repo/fixtures ─→ @repo/contracts
+apps/api/src/app ─→ hono + @repo/contracts (validation) + the contexts' domain and infrastructure
+                    (never api-client, mock-api, ui or presentation)
+```
+
 Reservations flow — the customer writes, the admin reads and cancels, over one frozen snapshot:
 
 ```text
@@ -88,7 +103,8 @@ Boundaries are deny-by-default and red-tested (see ADR 0004, extended into the a
 
 - **app-ui** is a **blind kit** — it may import only `@repo/ui` and its own framework; it never sees screens, the bounded contexts, or contracts. This invariant is what makes merging the design system into one framework-free `@repo/ui` worthwhile.
 - **app-screens** reach `app-ui` + the contexts' `presentation`+`domain` + `@repo/contracts` + framework only — not application, infrastructure, api-client, or `@repo/ui` directly. In particular `app-screens` reaches the commands only through `reservations/presentation`'s mutation factories, never `application` directly.
-- **app-bootstrap** is the only composition root: it wires every context layer, api-client, mock-api, `@repo/ui`, and framework mount libs.
+- **app-bootstrap** is the only composition root of each frontend: it wires every context layer, api-client, mock-api, `@repo/ui`, and framework mount libs.
+- **app-api** is one flat element for the server: the contexts' framework-free layers, `contracts`, `fixtures`, `shared-kernel`, and `hono` only. It never imports `api-client` (the server is the origin), `mock-api`, `ui`, `presentation`, or `zod`.
 - **reservations** and **hotel-catalog** carry no react/vue allow at any layer, so framework purity falls out of deny-by-default for free; `@repo/ui` is one flat framework-free element.
 
 ## Sharing (formerly Parity — reframed, see ADR 0009)
@@ -108,7 +124,8 @@ What retired: the **byte-identical full stylesheet** claim (never enforced; impo
 
 ```bash
 pnpm install
-pnpm dev            # both apps: react admin :5173, vue customer :5174 (MSW serves the API)
+pnpm dev            # react admin :5173, vue customer :5174 (MSW serves their API), Hono api :8787
+pnpm --filter @repo/api dev   # only the Hono server (PORT overrides 8787)
 pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
 pnpm lint           # includes boundary enforcement
 pnpm check-types
@@ -122,4 +139,4 @@ Failure states are URL-triggerable in either app: append `?mock=404`, `?mock=500
 
 ## Decisions
 
-ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006), reservations freeze a booking snapshot (0007), reservations freeze a nightly price / total derived (0008), parity reframe to two-business topology (0009).
+ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006), reservations freeze a booking snapshot (0007), reservations freeze a nightly price / total derived (0008), parity reframe to two-business topology (0009), the domain runs server-side with three drivers (0010), shared seed fixtures in `@repo/fixtures` (0011).

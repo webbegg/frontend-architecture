@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "@repo/fixtures": "workspace:*",
     "@repo/mock-api": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "eslint": "catalog:",

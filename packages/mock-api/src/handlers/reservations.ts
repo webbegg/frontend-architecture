@@ -4,8 +4,8 @@ import type { ApiErrorBody } from "@repo/contracts/shared/api-error";
 import { cancelReservationRequestSchema } from "@repo/contracts/reservation/cancel-reservation";
 import { createReservationRequestSchema } from "@repo/contracts/reservation/create-reservation";
 import type { ReservationDto } from "@repo/contracts/reservation/reservation";
+import { seedReservations } from "@repo/fixtures/reservations";
 
-import { seedReservations } from "../fixtures/reservations.js";
 import { scenarioResponse } from "../scenarios.js";
 
 // In-memory reservations backend. A real server owns its own persistence and

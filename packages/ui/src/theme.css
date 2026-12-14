@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* daisyUI (a pure-CSS Tailwind v4 plugin), wired entirely behind @repo/ui (map
+   #34, research #35). Enable ONLY the mapped `repo` theme defined below; never
+   `all` or the bundled `dark`, or daisyUI would emit its own
+   [data-theme="dark"] block and fight the repo's runtime dark switch. */
+@plugin "daisyui" {
+  themes: repo --default;
+  logs: false;
+}
+
 /* Tailwind v4 scans only the importing app by default — the shared recipes
    live in this sibling @repo/ui package, so register them HERE (§11 landmine).
    Each app's own src/ui + src/screens is auto-scanned; both are listed so the
@@ -60,6 +69,44 @@
   --color-success: var(--theme-success);
   --color-warning: var(--theme-warning);
   --color-danger: var(--theme-danger);
+}
+
+/* daisyUI's `repo` theme: every daisyUI color points at an existing --theme-*
+   token, so this file stays the single source of truth and the
+   [data-theme="dark"] swap reaches daisyUI too (the values are var()
+   references: no rebuild, no second dark theme). `default: true` emits them at
+   a zero-specificity :where(:root), so light needs no data-theme attribute.
+   The -content colors the repo lacks are supplied here so daisyUI never falls
+   back to its own palette. */
+@plugin "daisyui/theme" {
+  name: "repo";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: var(--theme-background);
+  --color-base-200: var(--theme-surface);
+  --color-base-300: var(--theme-surface-hover);
+  --color-base-content: var(--theme-foreground);
+  --color-primary: var(--theme-primary);
+  --color-primary-content: var(--theme-primary-foreground);
+  --color-secondary: var(--theme-muted);
+  --color-secondary-content: var(--theme-background);
+  --color-accent: var(--theme-primary);
+  --color-accent-content: var(--theme-primary-foreground);
+  --color-neutral: var(--theme-foreground);
+  --color-neutral-content: var(--theme-background);
+  --color-info: var(--theme-primary);
+  --color-info-content: var(--theme-primary-foreground);
+  --color-success: var(--theme-success);
+  --color-success-content: var(--theme-primary-foreground);
+  --color-warning: var(--theme-warning);
+  --color-warning-content: var(--theme-foreground);
+  --color-error: var(--theme-danger);
+  --color-error-content: var(--theme-primary-foreground);
+
+  /* The repo's rounded-md, so a daisyUI `btn` lands on the same corner as
+     today's buttonRecipe (a parity aid for #37 and #38). */
+  --radius-field: 0.375rem;
 }
 
 body {

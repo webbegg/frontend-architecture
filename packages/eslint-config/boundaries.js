@@ -10,6 +10,10 @@ const ROOT = resolve(import.meta.dirname, "../..");
 // `packages/*/src/presentation` descriptor precedes the generic
 // bounded-context layer capture.
 const elements = [
+  // The server driver (ADR 0010): one flat element, FIRST, so no folder inside
+  // apps/api can classify as a frontend app-ui / app-screens / app-bootstrap.
+  { type: "app-api", pattern: "apps/api" },
+
   // app-scoped folders BEFORE the generic app catch-all (single-match, first
   // wins). Framework code lives in the apps now, so deny-by-default follows it
   // in as three linted elements.
@@ -24,6 +28,7 @@ const elements = [
   { type: "contracts", pattern: "packages/contracts" },
   { type: "api-client", pattern: "packages/api-client" },
   { type: "mock-api", pattern: "packages/mock-api" },
+  { type: "fixtures", pattern: "packages/fixtures" }, // shared seed data (ADR 0011)
   { type: "ui", pattern: "packages/ui" }, // merged, flat, framework-free
 
   // Bounded contexts (hotel-catalog today; future contexts reuse these
@@ -97,7 +102,9 @@ export const boundariesConfig = [
             // domain: shared-kernel and NOTHING else — no other layers, no
             // frameworks, no HTTP, no contracts (parallel unions, §5).
             {
-              from: { element: { type: "layer", captured: { layer: "domain" } } },
+              from: {
+                element: { type: "layer", captured: { layer: "domain" } },
+              },
               allow: {
                 to: { element: { type: "shared-kernel" } },
                 ...viaPkg("@repo/shared-kernel"),
@@ -199,7 +206,9 @@ export const boundariesConfig = [
               },
             },
             {
-              from: { element: { type: "app-ui", captured: { app: "react-*" } } },
+              from: {
+                element: { type: "app-ui", captured: { app: "react-*" } },
+              },
               allow: {
                 to: {
                   module: {
@@ -245,7 +254,9 @@ export const boundariesConfig = [
             {
               from: { element: { type: "app-screens" } },
               allow: {
-                to: { element: { type: "layer", captured: { layer: "domain" } } },
+                to: {
+                  element: { type: "layer", captured: { layer: "domain" } },
+                },
                 ...viaPkg("@repo/**"),
               },
             },
@@ -310,13 +321,17 @@ export const boundariesConfig = [
             },
             {
               from: {
-                element: { type: "app-bootstrap", captured: { app: "react-*" } },
+                element: {
+                  type: "app-bootstrap",
+                  captured: { app: "react-*" },
+                },
               },
               allow: {
                 to: {
                   module: {
                     origin: "external",
-                    source: "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
+                    source:
+                      "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
                   },
                 },
               },
@@ -335,13 +350,47 @@ export const boundariesConfig = [
               },
             },
 
+            // app-api — the Hono server driver (ADR 0010). It reaches the
+            // framework-free middle (domain, application, infrastructure to
+            // construct the adapters), the wire contracts and the shared seed,
+            // plus hono itself. DENY (by omission) api-client (the server is
+            // the origin, not a client), mock-api, ui, presentation, and zod:
+            // validation goes through the contract schemas.
+            {
+              from: { element: { type: "app-api" } },
+              allow: {
+                to: {
+                  element: { type: "(layer|contracts|fixtures|shared-kernel)" },
+                },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: { element: { type: "app-api" } },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(hono|hono/*|@hono/node-server)",
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app-api" } },
+              allow: { to: { element: { type: "app-api" } } },
+            },
+
             // app — catch-all (e.g. src/main.tsx). Keep thin: it composes the
             // app-bootstrap entry and mounts with its own framework lib only.
             {
               from: { element: { type: "app" } },
               allow: {
                 to: {
-                  element: { type: "app-bootstrap", captured: { app: SAME_APP } },
+                  element: {
+                    type: "app-bootstrap",
+                    captured: { app: SAME_APP },
+                  },
                 },
               },
             },
@@ -434,9 +483,23 @@ export const boundariesConfig = [
             {
               from: { element: { type: "mock-api" } },
               allow: {
+                to: { element: { type: "(contracts|fixtures)" } },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            // fixtures — DTO-shaped seed data, parsed by the wire schemas at
+            // load. Reached by mock-api and the real server's composition
+            // root so both seed from one module (ADR 0011).
+            {
+              from: { element: { type: "fixtures" } },
+              allow: {
                 to: { element: { type: "contracts" } },
                 ...viaPkg("@repo/**"),
               },
+            },
+            {
+              from: { element: { type: "fixtures" } },
+              allow: { to: { module: { origin: "external", source: "zod" } } },
             },
             {
               from: { element: { type: "mock-api" } },

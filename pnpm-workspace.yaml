@@ -6,6 +6,7 @@ packages:
 # platform binaries (postinstall is a fallback); vue-demi's is a version switch
 # we don't need.
 allowBuilds:
+  esbuild: true # tsx's transpiler (apps/api dev runner)
   msw: true
   unrs-resolver: false
   vue-demi: false
@@ -14,7 +15,9 @@ allowBuilds:
 catalog:
   vite: 8.1.5
   "@tailwindcss/vite": 4.3.3
+  "@tailwindcss/node": 4.3.3 # @repo/ui's theme test compiles theme.css with it
   tailwindcss: 4.3.3
+  daisyui: 5.8.3 # pure-CSS Tailwind v4 plugin, lives entirely behind @repo/ui (map #34)
   tailwind-variants: 3.2.2
   tailwind-merge: 3.6.0 # explicit — optional peer of tailwind-variants, silently degrades if absent
   typescript: 5.9.3 # TS 7 is a separate deliberate migration
@@ -28,6 +31,11 @@ catalog:
   eslint: 9.39.5 # 9.x maintenance line; ESLint 10 blocked by eslint-plugin-react peer
   eslint-plugin-boundaries: 7.1.0
   eslint-import-resolver-typescript: 4.4.5
+  # The server driver (apps/api, ADR 0010)
+  hono: 4.13.26
+  "@hono/node-server": 2.1.11
+  tsx: 4.23.16
+  "@types/node": 22.20.8 # matches the Node 22 engine floor
 
 # Per-framework runtimes + adapters: structurally impossible for ui-react and
 # react-booking to drift apart — both say catalog:react.
@@ -53,11 +61,11 @@ catalogs:
     lucide-vue-next: 1.0.0
 
 minimumReleaseAgeExclude:
-  - '@turbo/darwin-64@2.10.6'
-  - '@turbo/darwin-arm64@2.10.6'
-  - '@turbo/linux-64@2.10.6'
-  - '@turbo/linux-arm64@2.10.6'
-  - '@turbo/windows-64@2.10.6'
-  - '@turbo/windows-arm64@2.10.6'
+  - "@turbo/darwin-64@2.10.6"
+  - "@turbo/darwin-arm64@2.10.6"
+  - "@turbo/linux-64@2.10.6"
+  - "@turbo/linux-arm64@2.10.6"
+  - "@turbo/windows-64@2.10.6"
+  - "@turbo/windows-arm64@2.10.6"
   - turbo@2.10.6
   - lucide-react@1.26.0

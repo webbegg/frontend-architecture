@@ -5,8 +5,6 @@
   "private": true,
   "exports": {
     "./handlers": "./src/handlers/index.ts",
-    "./fixtures": "./src/fixtures/hotels.ts",
-    "./fixtures/reservations": "./src/fixtures/reservations.ts",
     "./browser": "./src/browser.ts",
     "./node": "./src/node.ts"
   },
@@ -16,6 +14,7 @@
   },
   "dependencies": {
     "@repo/contracts": "workspace:*",
+    "@repo/fixtures": "workspace:*",
     "msw": "catalog:"
   },
   "devDependencies": {

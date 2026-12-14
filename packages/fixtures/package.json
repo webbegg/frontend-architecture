@@ -1,0 +1,24 @@
+{
+  "name": "@repo/fixtures",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./hotels": "./src/hotels.ts",
+    "./reservations": "./src/reservations.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}

@@ -13,10 +13,7 @@ import {
   type BookingSnapshot,
   type Reservation,
 } from "../domain/index.js";
-import {
-  toDomainReservation,
-  toReservationDto,
-} from "./reservation-mapper.js";
+import { toDomainReservation, toReservationDto } from "./reservation-mapper.js";
 
 const tripContext: TripContext = {
   checkIn: "2026-08-10",
