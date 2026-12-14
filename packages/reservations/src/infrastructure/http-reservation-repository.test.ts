@@ -12,7 +12,9 @@ const repository = createHttpReservationRepository(
 
 describe("HttpReservationRepository.getById", () => {
   it("maps a seeded confirmed reservation into a full domain reservation", async () => {
-    const reservation = await repository.getById(toReservationId("res-lis-001"));
+    const reservation = await repository.getById(
+      toReservationId("res-lis-001"),
+    );
 
     expect(reservation).toEqual({
       id: "res-lis-001",

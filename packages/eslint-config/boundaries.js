@@ -10,14 +10,16 @@ const ROOT = resolve(import.meta.dirname, "../..");
 // `packages/*/src/presentation` descriptor precedes the generic
 // bounded-context layer capture.
 const elements = [
+  // The server driver (ADR 0010): one flat element, FIRST, so no folder inside
+  // apps/api can classify as a frontend app-ui / app-screens / app-bootstrap.
+  { type: "app-api", pattern: "apps/api" },
+
   // app-scoped folders BEFORE the generic app catch-all (single-match, first
   // wins). Framework code lives in the apps now, so deny-by-default follows it
   // in as three linted elements.
   { type: "app-ui", pattern: "apps/*/src/ui", capture: ["app"] },
   { type: "app-screens", pattern: "apps/*/src/screens", capture: ["app"] },
   { type: "app-bootstrap", pattern: "apps/*/src/bootstrap", capture: ["app"] },
-  // The server driver (ADR 0010): one flat element, also before the catch-all.
-  { type: "app-api", pattern: "apps/api" },
   // catch-all LAST (e.g. src/main.tsx, src/index.css)
   { type: "app", pattern: "apps/*", capture: ["app"] },
 

@@ -93,6 +93,21 @@ describe("InMemoryReservationRepository.create", () => {
     expect(next.id).toBe("res-005");
     expect(next.reference).toBe("BK-005");
   });
+
+  it("never overwrites a seeded reservation whose id matches the minted scheme", async () => {
+    const [seeded] = seedReservations.map(toDomainReservation);
+    const repository = createInMemoryReservationRepository(
+      [{ ...seeded!, id: toReservationId("res-002") }],
+      { now: () => NOW },
+    );
+
+    const created = await repository.create(snapshot);
+    expect(created.id).toBe("res-003");
+    expect((await repository.list()).map((r) => r.id)).toEqual([
+      "res-002",
+      "res-003",
+    ]);
+  });
 });
 
 describe("InMemoryReservationRepository.cancel", () => {

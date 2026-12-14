@@ -17,8 +17,10 @@ Four decisions:
 
 ## Consequences
 
-- The real state machine now runs behind HTTP. Where the mock is lenient, the server is strict: cancelling an already-cancelled reservation returns the domain's `ReservationError` as `internal`/500, while the mock returns the reservation unchanged. This divergence is the point, and tests pin both behaviours.
-- The error taxonomy stays closed at `not_found | internal`, so malformed requests are 500s at parity with the mock. A truthful 4xx is a contract change for later.
+- The real state machine now runs behind HTTP. Where the mock is lenient, the server is strict, and tests pin both behaviours:
+  - cancelling an already-cancelled reservation returns the domain's `ReservationError` as `internal`/500, while the mock returns the reservation unchanged;
+  - hotel search validates the query with the contract's `searchCriteriaSchema` (all six fields, a trimmed destination), so an incomplete query is `internal`/500, while the mock filters on the raw `destination` and ignores the rest. The apps always send the full query, so they see no difference.
+- The error taxonomy stays closed at `not_found | internal`, so malformed request bodies are 500s, as in the mock. A truthful 4xx is a contract change for later.
 - No CORS: the frontends will reach the server through a Vite dev proxy on same-origin `/api` (decided in #28, wired in #31), so there is no cross-origin request to allow.
 - The boundary matrix (`packages/eslint-config/boundaries.js`) gains the `app-api` element, with red tests for every denied edge and a green control.
 - MSW stays: tests and the `?mock=` failure scenarios keep using it.

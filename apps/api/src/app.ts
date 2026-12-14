@@ -77,15 +77,16 @@ export function createApp(deps: AppDeps) {
       return c.json(toReservationDto(reservation));
     })
     .post("/:id/cancel", async (c) => {
+      // Look the id up before reading the body, as the mock does: an unknown id
+      // is a 404 whatever the body says.
+      const id = toReservationId(c.req.param("id"));
+      await deps.reservations.getReservation(id);
       const { reason } = await readJsonBody(
         c,
         cancelReservationRequestSchema,
         "cancel request",
       );
-      const cancelled = await deps.reservations.cancelReservation(
-        toReservationId(c.req.param("id")),
-        reason,
-      );
+      const cancelled = await deps.reservations.cancelReservation(id, reason);
       return c.json(toReservationDto(cancelled));
     });
 
@@ -109,6 +110,7 @@ export function createApp(deps: AppDeps) {
     ) {
       return c.json(internal(error.message), 500);
     }
+    console.error(error);
     return c.json(internal("Internal server error"), 500);
   });
 

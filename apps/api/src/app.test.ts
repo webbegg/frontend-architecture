@@ -201,12 +201,17 @@ describe("POST /api/reservations/:id/cancel", () => {
     );
   });
 
-  it("404s an unknown id", async () => {
+  it("404s an unknown id, whatever the body (lookup first, like the mock)", async () => {
     await expectError(
       await fresh().request(
         "/api/reservations/res-nope/cancel",
         post({ reason: "x" }),
       ),
+      404,
+      "not_found",
+    );
+    await expectError(
+      await fresh().request("/api/reservations/res-nope/cancel", post("{bad")),
       404,
       "not_found",
     );

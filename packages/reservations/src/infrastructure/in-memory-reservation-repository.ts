@@ -53,8 +53,11 @@ export function createInMemoryReservationRepository(
 
   return {
     async create(snapshot: BookingSnapshot) {
-      sequence += 1;
-      const seq = String(sequence).padStart(3, "0");
+      let seq: string;
+      do {
+        sequence += 1;
+        seq = String(sequence).padStart(3, "0");
+      } while (store.has(toReservationId(`res-${seq}`)));
       const reservation = createReservation({
         id: toReservationId(`res-${seq}`),
         reference: toReservationReference(`BK-${seq}`),

@@ -146,6 +146,12 @@ describe("boundary red tests — banned edges", () => {
       'import { apiErrorToDisplay } from "@repo/reservations/presentation";\nexport const x = apiErrorToDisplay;\n',
     ));
 
+  it("app-api → mock-api, even from a src/bootstrap folder", () =>
+    expectBanned(
+      "apps/api/src/bootstrap/evil.ts",
+      'import { server } from "@repo/mock-api/node";\nexport const x = server;\n',
+    ));
+
   it("app-api → zod (validation goes through the contract schemas)", () =>
     expectBanned(
       "apps/api/src/evil.ts",
