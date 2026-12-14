@@ -379,6 +379,9 @@ importers:
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@repo/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       '@repo/mock-api':
         specifier: workspace:*
         version: link:../mock-api
@@ -438,6 +441,9 @@ importers:
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@repo/fixtures':
+        specifier: workspace:*
+        version: link:../fixtures
       '@repo/mock-api':
         specifier: workspace:*
         version: link:../mock-api
