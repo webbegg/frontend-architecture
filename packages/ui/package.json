@@ -6,13 +6,11 @@
   "exports": {
     "./tokens": "./src/tokens.ts",
     "./recipes": "./src/recipes.ts",
-    "./daisy": "./src/daisy.ts",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {
     "lint": "eslint .",
-    "check-types": "tsc --noEmit",
-    "test": "vitest run"
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "tailwind-merge": "catalog:",
@@ -22,11 +20,7 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@tailwindcss/node": "catalog:",
-    "@types/node": "catalog:",
-    "daisyui": "catalog:",
     "eslint": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

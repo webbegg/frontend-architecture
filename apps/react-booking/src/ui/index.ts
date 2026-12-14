@@ -6,8 +6,6 @@
 export { View, type ViewProps } from "./View.js";
 export { Text, type TextProps } from "./Text.js";
 export { Button, type ButtonProps } from "./Button.js";
-// Prototype (#37), not used by screens: Button on daisyUI classes.
-export { DaisyButton, type DaisyButtonProps } from "./DaisyButton.js";
 export { Link, type LinkProps } from "./Link.js";
 export { Input, type InputProps } from "./Input.js";
 export { Stack, type StackProps } from "./Stack.js";

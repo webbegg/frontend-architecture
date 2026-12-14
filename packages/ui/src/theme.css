@@ -1,21 +1,11 @@
 @import "tailwindcss";
 
-/* daisyUI (a pure-CSS Tailwind v4 plugin), wired entirely behind @repo/ui (map
-   #34, research #35). Enable ONLY the mapped `repo` theme defined below; never
-   `all` or the bundled `dark`, or daisyUI would emit its own
-   [data-theme="dark"] block and fight the repo's runtime dark switch. */
-@plugin "daisyui" {
-  themes: repo --default;
-  logs: false;
-}
-
 /* Tailwind v4 scans only the importing app by default — the shared recipes
    live in this sibling @repo/ui package, so register them HERE (§11 landmine).
    Each app's own src/ui + src/screens is auto-scanned; both are listed so the
    generated CSS is identical across apps (visual parity). Apps just
    `@import "@repo/ui/theme.css"`. */
 @source "./recipes.ts";
-@source "./daisy.ts";
 @source "../../../apps/react-booking/src";
 @source "../../../apps/vue-booking/src";
 
@@ -70,55 +60,6 @@
   --color-success: var(--theme-success);
   --color-warning: var(--theme-warning);
   --color-danger: var(--theme-danger);
-}
-
-/* daisyUI's `repo` theme: every daisyUI color points at an existing --theme-*
-   token, so this file stays the single source of truth and the
-   [data-theme="dark"] swap reaches daisyUI too (the values are var()
-   references: no rebuild, no second dark theme). `default: true` emits them at
-   a zero-specificity :where(:root), so light needs no data-theme attribute.
-   The -content colors the repo lacks are supplied here so daisyUI never falls
-   back to its own palette. */
-@plugin "daisyui/theme" {
-  name: "repo";
-  default: true;
-  color-scheme: light;
-
-  --color-base-100: var(--theme-background);
-  --color-base-200: var(--theme-surface);
-  --color-base-300: var(--theme-surface-hover);
-  --color-base-content: var(--theme-foreground);
-  --color-primary: var(--theme-primary);
-  --color-primary-content: var(--theme-primary-foreground);
-  --color-secondary: var(--theme-muted);
-  --color-secondary-content: var(--theme-background);
-  --color-accent: var(--theme-primary);
-  --color-accent-content: var(--theme-primary-foreground);
-  --color-neutral: var(--theme-foreground);
-  --color-neutral-content: var(--theme-background);
-  --color-info: var(--theme-primary);
-  --color-info-content: var(--theme-primary-foreground);
-  --color-success: var(--theme-success);
-  --color-success-content: var(--theme-primary-foreground);
-  --color-warning: var(--theme-warning);
-  --color-warning-content: var(--theme-foreground);
-  --color-error: var(--theme-danger);
-  --color-error-content: var(--theme-primary-foreground);
-
-  /* Structural variables. daisyUI reads all of them; an undeclared one makes
-     its declaration invalid (an undefined --border gave buttons a 3px
-     currentColor border). Values are daisyUI's light defaults except: the
-     repo's rounded-md on fields, so a `btn` lands on buttonRecipe's corner,
-     and depth 0, because the repo's components are flat (no shadow or
-     gradient). */
-  --radius-selector: 0.5rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
 }
 
 body {

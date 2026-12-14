@@ -7,6 +7,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- [ADR 0012](./docs/adr/0012-tailwind-variants-recipes-stay-daisyui-not-adopted.md):
+  the `tailwind-variants` recipes stay the UI vocabulary and daisyUI is not
+  adopted (#39, map #34). The measured evidence from the Button prototypes in both
+  apps (#37, #38) is kept in `docs/prototypes/daisyui-button/`.
+
+### Removed
+
+- daisyUI and its mapped theme in `@repo/ui` (added in 0.1.0, #36). Each app's
+  CSS is back to about 4.4 KB gzipped.
+
 ## [0.2.0] - 2026-12-14
 
 Three drivers: `pnpm dev` runs both apps on the Hono server and the real domain.

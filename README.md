@@ -90,7 +90,7 @@ Key rules, all enforced by lint with a deny-by-default policy
 
 The boundary rules have their own tests (`packages/eslint-config/boundaries.test.mjs`), so
 a loosened policy turns the suite red. The full topology and rationale are in
-[`ARCHITECTURE.md`](./ARCHITECTURE.md); decisions are recorded as eleven ADRs in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md); decisions are recorded as twelve ADRs in
 [`docs/adr/`](./docs/adr).
 
 ## Tests
@@ -98,7 +98,7 @@ a loosened policy turns the suite red. The full topology and rationale are in
 ```sh
 pnpm lint          # includes boundary enforcement
 pnpm check-types
-pnpm test          # 185 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
+pnpm test          # 181 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
 pnpm build
 pnpm test:e2e      # 5 Playwright flows on MSW; starts both dev servers itself
 pnpm test:e2e:hono # the same flows against live Hono servers
