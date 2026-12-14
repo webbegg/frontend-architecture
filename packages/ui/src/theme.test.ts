@@ -42,6 +42,25 @@ describe("theme.css with daisyUI", () => {
     expect(css.match(/\[data-theme="?dark"?\]\s*\{/g)).toHaveLength(1);
   });
 
+  it("the repo theme declares every structural variable daisyUI reads", () => {
+    // Without these, `border: var(--border) solid` is invalid at computed time
+    // and a btn falls back to a 3px currentColor border (seen in #37).
+    const theme =
+      css.match(/\[data-theme="?repo"?\][^{]*\{([^}]*)\}/)?.[1] ?? "";
+    for (const name of [
+      "--radius-selector",
+      "--radius-field",
+      "--radius-box",
+      "--size-selector",
+      "--size-field",
+      "--border",
+      "--depth",
+      "--noise",
+    ]) {
+      expect(theme, name).toMatch(new RegExp(`${name}:`));
+    }
+  });
+
   it("leaks none of daisyUI's bundled palette", () => {
     // daisyUI's default primary sits at hue 277; the repo's is 255.
     expect(css).not.toMatch(/oklch\([^)]*\s277(\.\d+)?\s*\)/);

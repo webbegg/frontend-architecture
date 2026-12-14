@@ -7,6 +7,8 @@ export { default as Text } from "./Text.vue";
 export { default as Image } from "./Image.vue";
 export { default as Icon } from "./Icon.vue";
 export { default as Button } from "./Button.vue";
+// Prototype (#38), not used by screens: Button on daisyUI classes.
+export { default as DaisyButton } from "./DaisyButton.vue";
 export { default as Link } from "./Link.vue";
 export { default as Input } from "./Input.vue";
 export { default as Stack } from "./Stack.vue";
