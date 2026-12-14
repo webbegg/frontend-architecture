@@ -7,7 +7,8 @@
     "lint": "eslint .",
     "dev": "vite",
     "build": "vite build",
-    "check-types": "vue-tsc --noEmit"
+    "check-types": "vue-tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@repo/api-client": "workspace:*",
@@ -25,11 +26,17 @@
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/vue": "catalog:vue",
+    "@testing-library/user-event": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@vitejs/plugin-vue": "catalog:vue",
     "eslint": "catalog:",
+    "jsdom": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
+    "vitest": "catalog:",
     "vue-tsc": "^3.2.0"
   }
 }

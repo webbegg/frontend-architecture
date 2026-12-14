@@ -101,7 +101,7 @@ a loosened policy turns the suite red. The full topology and rationale are in
 ```sh
 pnpm lint          # includes boundary enforcement
 pnpm check-types
-pnpm test          # 181 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
+pnpm test          # 315 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries, and both apps' components and screens
 pnpm build
 pnpm check:adrs    # every ADR states its status
 pnpm test:e2e      # 5 Playwright flows on MSW; starts both dev servers itself
@@ -117,7 +117,7 @@ CI runs lint, type-check, unit tests and build, then the e2e suite on MSW, again
 
 ## Stack
 
-TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vite 8 · Tailwind CSS 4 + tailwind-variants · Zod 4 · ky · MSW · Hono · Vitest · Playwright · pnpm workspaces + Turborepo · ESLint (boundaries plugin)
+TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vite 8 · Tailwind CSS 4 + tailwind-variants · Zod 4 · ky · MSW · Hono · Vitest + Testing Library · Playwright · pnpm workspaces + Turborepo · ESLint (boundaries plugin)
 
 Dependency versions are pinned once in the pnpm catalog (`pnpm-workspace.yaml`), with a
 separate catalog per framework so the two apps cannot drift apart.

@@ -9,6 +9,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- Component tests in both apps (Vitest, Testing Library, jsdom): 58 in
+  `react-booking` and 76 in `vue-booking`, covering the `ui` kits and every
+  screen. Screens get fakes through the same seams the composition roots use
+  (`ReservationsProvider`; `hotelCatalogKey` and `reservationsKey`). They run
+  in `pnpm test`, now 315 tests.
 - A live demo on GitHub Pages: https://webbegg.github.io/frontend-architecture/. Both apps are built with
   MSW inside (`pnpm build:demo`, `VITE_DEMO=1`) under the Pages base path,
   with a landing page and a deep-link fallback. `pnpm test:e2e:demo` tests the
