@@ -8,6 +8,16 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A8%3C/text%3E%3C/svg%3E"
     />
     <title>React Booking</title>
+    <script>
+      // Pages demo deep links: demo/404.html sends /<app>/<path> here as
+      // ?redirect=<path>; put the path back before the router reads it.
+      // A no-op everywhere else.
+      (function () {
+        var path = new URLSearchParams(location.search).get("redirect");
+        if (path !== null)
+          history.replaceState(null, "", location.pathname + path);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -43,6 +43,8 @@ jobs:
       - run: pnpm test:e2e
       # The same flows against live Hono servers running the real domain (ADR 0010).
       - run: pnpm test:e2e:hono
+      # The Pages demo: production builds with MSW, under the Pages base path.
+      - run: pnpm test:e2e:demo
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

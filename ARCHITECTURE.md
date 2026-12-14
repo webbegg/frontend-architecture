@@ -132,6 +132,8 @@ pnpm check-types
 pnpm build
 pnpm test:e2e       # per-app Playwright flows on MSW (starts both dev servers itself)
 pnpm test:e2e:hono  # the same flows on live Hono, one fresh server per app
+pnpm build:demo     # the static Pages demo into .demo/ (MSW in the build)
+pnpm test:e2e:demo  # build it, then test it under its Pages base path
 ```
 
 The e2e suites are separate from `pnpm test` (they need browsers + running dev servers). `test:e2e` runs both app projects; scope to one with `pnpm --filter @repo/e2e exec playwright test --project=react-admin` (or `vue-booking`).
@@ -141,6 +143,10 @@ The e2e suites are separate from `pnpm test` (they need browsers + running dev s
 `pnpm dev` runs the whole stack on the real domain: each Vite dev server proxies `/api` to the Hono server (`PORT`, default 8787, moves both ends), so the apps keep their relative `baseUrl` and stay same-origin. With `VITE_USE_MOCK=1` the MSW worker starts in the app shell and answers `/api` before the proxy is reached. The server is strict where the mock is lenient (ADR 0010 lists the divergences), and its in-memory store resets on restart.
 
 Failure states are URL-triggerable in either app on MSW: append `?mock=404`, `?mock=500`, `?mock=network`, or `?mock=timeout`. The server has no failure injection.
+
+### The live demo
+
+The demo on GitHub Pages is a third way to run the apps: production builds with no server at all. `scripts/build-demo.mjs` builds each app with `VITE_DEMO=1` and `--base /frontend-architecture/<app>/`, so the composition root starts the MSW worker from the app's own base and both routers take `BASE_URL` as their base. Root-absolute links and images go through each app's `ui/with-base.ts`; everywhere else `BASE_URL` is `/` and nothing changes. Pages has no single-page-app fallback, so `demo/404.html` sends a deep link to its app's index as `?redirect=<path>`, and an inline script in `index.html` restores it before the router starts. `pnpm test:e2e:demo` checks all of this against a server with Pages' semantics, and `.github/workflows/pages.yml` deploys every push to `main`. Builds without `VITE_DEMO` still contain no MSW code.
 
 ## Decisions
 

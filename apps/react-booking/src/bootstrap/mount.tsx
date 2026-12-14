@@ -15,10 +15,19 @@ import { router } from "./router";
 export async function mount(rootElement: HTMLElement): Promise<void> {
   // The sanctioned mock path. Dev talks to the Hono server through the Vite
   // proxy by default; VITE_USE_MOCK=1 serves MSW from the app shell instead
-  // (#28). Production builds never see msw.
-  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) {
+  // (#28). The static demo build (VITE_DEMO=1) has no server, so it ships the
+  // worker too. Other production builds never see msw: the branch is dead
+  // code and the dynamic import is dropped.
+  if (
+    (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) ||
+    import.meta.env.VITE_DEMO
+  ) {
     const { worker } = await import("@repo/mock-api/browser");
-    await worker.start({ onUnhandledRequest: "bypass" });
+    await worker.start({
+      serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+      onUnhandledRequest: "bypass",
+      quiet: !import.meta.env.DEV,
+    });
   }
 
   createRoot(rootElement).render(

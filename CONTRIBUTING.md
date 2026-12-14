@@ -18,6 +18,7 @@ pnpm test
 pnpm build
 pnpm check:adrs
 pnpm test:e2e      # needs a Playwright browser; see the README
+pnpm test:e2e:demo # the Pages demo build
 ```
 
 Every pull request needs both CI checks green before it can merge into `main`.
@@ -42,7 +43,7 @@ A decision that changes the architecture gets an ADR in `docs/adr/`: the next fr
 
 ## Releases
 
-A release is a pull request that bumps the root `version` and turns the Unreleased section into a dated one. After it merges, an annotated `vX.Y.Z` tag triggers the release workflow, which publishes the GitHub release from the CHANGELOG and deploys the live demo.
+A release is a pull request that bumps the root `version` and turns the Unreleased section into a dated one. After it merges, an annotated `vX.Y.Z` tag triggers the release workflow, which publishes the GitHub release from the CHANGELOG. The live demo redeploys on every push to `main`.
 
 ## Security
 

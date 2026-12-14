@@ -12,7 +12,8 @@ import {
 } from "../screens";
 
 export const router = createRouter({
-  history: createWebHistory(),
+  // BASE_URL is "/" except in the Pages demo build (scripts/build-demo.mjs).
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: "/",

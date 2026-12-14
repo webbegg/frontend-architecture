@@ -58,7 +58,11 @@ const routeTree = rootRoute.addChildren([
   reservationDetailRoute,
 ]);
 
-export const router = createRouter({ routeTree });
+// BASE_URL is "/" except in the Pages demo build (scripts/build-demo.mjs).
+export const router = createRouter({
+  routeTree,
+  basepath: import.meta.env.BASE_URL,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

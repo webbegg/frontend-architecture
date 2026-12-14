@@ -9,6 +9,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- A live demo on GitHub Pages: https://webbegg.github.io/frontend-architecture/. Both apps are built with
+  MSW inside (`pnpm build:demo`, `VITE_DEMO=1`) under the Pages base path,
+  with a landing page and a deep-link fallback. `pnpm test:e2e:demo` tests the
+  demo build in CI, and every push to `main` redeploys it.
 - A status line on every ADR, checked in CI by `pnpm check:adrs`. ADRs 0003,
   0004 and 0006 now say which later ADRs extend or supersede them.
 - `SECURITY.md` (supported versions, private reporting), `CONTRIBUTING.md`, and

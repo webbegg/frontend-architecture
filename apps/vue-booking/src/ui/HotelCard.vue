@@ -4,6 +4,7 @@ import { hotelCardRecipe } from "@repo/ui/recipes";
 
 import AmenityList from "./AmenityList.vue";
 import StarRating from "./StarRating.vue";
+import { withBase } from "./with-base.js";
 
 defineProps<{
   name: string;
@@ -19,8 +20,8 @@ const slots = hotelCardRecipe();
 </script>
 
 <template>
-  <a :href="href" :class="slots.root()">
-    <img :src="imageSrc" :alt="imageAlt" :class="slots.image()" />
+  <a :href="withBase(href)" :class="slots.root()">
+    <img :src="withBase(imageSrc)" :alt="imageAlt" :class="slots.image()" />
     <div :class="slots.body()">
       <span :class="slots.name()">{{ name }}</span>
       <span :class="slots.location()">{{ locationLabel }}</span>
