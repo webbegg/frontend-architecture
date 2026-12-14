@@ -14,10 +14,18 @@ import { router } from "./router.js";
 export async function mount(selector: string): Promise<void> {
   // Sanctioned mock path: the worker is the only MSW surface the app touches.
   // Dev talks to the Hono server through the Vite proxy by default;
-  // VITE_USE_MOCK=1 serves MSW instead (#28).
-  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) {
+  // VITE_USE_MOCK=1 serves MSW instead (#28). The static demo build
+  // (VITE_DEMO=1) has no server, so it ships the worker too.
+  if (
+    (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) ||
+    import.meta.env.VITE_DEMO
+  ) {
     const { worker } = await import("@repo/mock-api/browser");
-    await worker.start({ onUnhandledRequest: "bypass" });
+    await worker.start({
+      serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` },
+      onUnhandledRequest: "bypass",
+      quiet: !import.meta.env.DEV,
+    });
   }
 
   const app = createApp(App);

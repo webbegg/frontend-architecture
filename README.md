@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/webbegg/frontend-architecture/actions/workflows/ci.yml/badge.svg)](https://github.com/webbegg/frontend-architecture/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![Live demo](https://img.shields.io/badge/demo-live-2f6fde.svg)](https://webbegg.github.io/frontend-architecture/)
 
 **Two frameworks, two businesses, one framework-free domain.**
 A hotel-reservations exercise in frontend architecture: a React 19 backoffice
@@ -10,6 +11,8 @@ Zod-validated API client and one design system. No React or Vue code lives in
 the shared packages, and ESLint enforces that rule instead of code review.
 
 ![React admin and Vue customer app side by side, dark theme](./docs/screenshots/hero.png)
+
+**Live demo: [webbegg.github.io/frontend-architecture/](https://webbegg.github.io/frontend-architecture/)**, with the [Vue booking app](https://webbegg.github.io/frontend-architecture/vue/) and the [React admin](https://webbegg.github.io/frontend-architecture/react/). It runs in your browser on the MSW mock with fictional data, so each app keeps its own data and a reload starts fresh.
 
 ## The idea
 
@@ -103,13 +106,14 @@ pnpm build
 pnpm check:adrs    # every ADR states its status
 pnpm test:e2e      # 5 Playwright flows on MSW; starts both dev servers itself
 pnpm test:e2e:hono # the same flows against live Hono servers
+pnpm test:e2e:demo # builds the Pages demo and tests it under its base path
 ```
 
 `test:e2e` needs a Playwright browser (`pnpm --filter @repo/e2e exec playwright install chromium`).
 Set `PW_CHANNEL=chrome` to use an installed Chrome instead. The README
 screenshots are regenerated with `pnpm screenshots` while a freshly started `pnpm dev` is running.
 
-CI runs lint, type-check, unit tests and build, then the e2e suite on MSW and again on Hono, on every push and pull request.
+CI runs lint, type-check, unit tests and build, then the e2e suite on MSW, again on Hono, and against the demo build, on every push and pull request. Every push to `main` redeploys the demo.
 
 ## Stack
 

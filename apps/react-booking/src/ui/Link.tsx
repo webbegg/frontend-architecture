@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { linkRecipe } from "@repo/ui/recipes";
 
+import { withBase } from "./with-base.js";
+
 export interface LinkProps {
   href: string;
   variant?: "inline" | "unstyled";
@@ -20,7 +22,7 @@ export function Link({
 }: LinkProps) {
   return (
     <a
-      href={href}
+      href={withBase(href)}
       aria-label={ariaLabel}
       className={linkRecipe({ variant, class: className })}
     >

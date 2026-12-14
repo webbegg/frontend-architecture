@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirecting…</title>
+    <script>
+      // GitHub Pages serves this page for any path it has no file for. Both apps
+      // are single-page apps, so a deep link like /<repo>/vue/search?... is a
+      // route, not a file: send it to that app's index as ?redirect=<path>, and
+      // the app's index.html restores it. Unknown paths go to the landing page.
+      (function () {
+        var m = location.pathname.match(/^(.*?\/(?:react|vue)\/)(.*)$/);
+        var base = m
+          ? m[1]
+          : location.pathname.replace(/^(\/[^/]+\/).*$/, "$1");
+        var target = m
+          ? base +
+            "?redirect=" +
+            encodeURIComponent(m[2] + location.search + location.hash)
+          : base;
+        location.replace(target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

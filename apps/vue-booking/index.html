@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Vue Booking</title>
+    <script>
+      // Pages demo deep links: demo/404.html sends /<app>/<path> here as
+      // ?redirect=<path>; put the path back before the router reads it.
+      // A no-op everywhere else.
+      (function () {
+        var path = new URLSearchParams(location.search).get("redirect");
+        if (path !== null)
+          history.replaceState(null, "", location.pathname + path);
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

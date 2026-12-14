@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { imageRecipe } from "@repo/ui/recipes";
 
+import { withBase } from "./with-base.js";
+
 defineProps<{
   src: string;
   alt: string;
@@ -8,5 +10,5 @@ defineProps<{
 </script>
 
 <template>
-  <img :src="src" :alt="alt" :class="imageRecipe()" />
+  <img :src="withBase(src)" :alt="alt" :class="imageRecipe()" />
 </template>

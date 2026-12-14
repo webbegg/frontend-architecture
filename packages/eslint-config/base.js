@@ -17,7 +17,12 @@ export const config = [
       turbo: turboPlugin,
     },
     rules: {
-      "turbo/no-undeclared-env-vars": "warn",
+      // Vite's built-in import.meta.env keys are fixed by the build mode and
+      // base, not by the environment, so they need no turbo.json entry.
+      "turbo/no-undeclared-env-vars": [
+        "warn",
+        { allowList: ["^BASE_URL$", "^MODE$", "^DEV$", "^PROD$", "^SSR$"] },
+      ],
     },
   },
   {
