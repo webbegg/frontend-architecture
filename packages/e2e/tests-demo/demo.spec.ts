@@ -9,12 +9,16 @@ const BASE = "/frontend-architecture/";
 async function expectImagesLoaded(page: Page) {
   const images = page.locator("main img");
   await expect(images.first()).toBeVisible();
-  const broken = await images.evaluateAll((imgs) =>
-    imgs
-      .filter((img) => !(img as HTMLImageElement).naturalWidth)
-      .map((img) => (img as HTMLImageElement).src),
-  );
-  expect(broken).toEqual([]);
+  // Poll: over a real network the images are still loading when they appear.
+  await expect
+    .poll(() =>
+      images.evaluateAll((imgs) =>
+        imgs
+          .filter((img) => !(img as HTMLImageElement).naturalWidth)
+          .map((img) => (img as HTMLImageElement).src),
+      ),
+    )
+    .toEqual([]);
 }
 
 test("the landing page links both apps", async ({ page }) => {

@@ -7,7 +7,7 @@
     "moduleResolution": "bundler",
     "types": ["vite/client"]
   },
-  "include": ["src"],
+  "include": ["src", "vitest.setup.ts"],
   "vueCompilerOptions": {
     "strictTemplates": true
   }

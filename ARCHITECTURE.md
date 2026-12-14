@@ -126,7 +126,9 @@ pnpm install
 pnpm dev            # react admin :5173, vue customer :5174, Hono api :8787 (the apps reach it via the Vite /api proxy)
 VITE_USE_MOCK=1 pnpm dev   # the same, but MSW answers /api in the browser
 pnpm --filter @repo/api dev   # only the Hono server (PORT overrides 8787)
-pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests
+pnpm test           # unit/integration suites (Vitest + MSW node) incl. boundary tests, and each app's
+                    # component and screen tests (Testing Library in jsdom, fakes injected through
+                    # the same provider/inject seams the composition roots use)
 pnpm lint           # includes boundary enforcement
 pnpm check-types
 pnpm build
