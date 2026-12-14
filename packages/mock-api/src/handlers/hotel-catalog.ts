@@ -1,10 +1,33 @@
 import { HttpResponse, http } from "msw";
 
 import type { ApiErrorBody } from "@repo/contracts/shared/api-error";
-import type { HotelSearchResponse } from "@repo/contracts/hotel/hotel-summary";
+import type { HotelDetailDto } from "@repo/contracts/hotel/hotel-detail";
+import type {
+  HotelSearchResponse,
+  HotelSummaryDto,
+} from "@repo/contracts/hotel/hotel-summary";
+import { hotelDetails } from "@repo/fixtures/hotels";
 
-import { hotelDetails, toHotelSummary } from "../fixtures/hotels.js";
 import { scenarioResponse } from "../scenarios.js";
+
+// The detail→summary wire projection is view logic, so it stays with the
+// handler; the seed itself lives in @repo/fixtures, shared with the real
+// server (ADR 0011).
+function toHotelSummary(detail: HotelDetailDto): HotelSummaryDto {
+  const mainImage = detail.images[0];
+  if (mainImage === undefined) {
+    throw new Error(`fixture ${detail.id} has no images`);
+  }
+  return {
+    id: detail.id,
+    name: detail.name,
+    city: detail.location.city,
+    country: detail.location.country,
+    starRating: detail.starRating,
+    mainImage,
+    amenities: detail.amenities,
+  };
+}
 
 // Wildcard origin so one handler set matches both dev ports and Node tests.
 export const hotelCatalogHandlers = [

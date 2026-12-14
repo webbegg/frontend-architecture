@@ -4,7 +4,6 @@ import {
   hotelDetailDtoSchema,
   type HotelDetailDto,
 } from "@repo/contracts/hotel/hotel-detail";
-import type { HotelSummaryDto } from "@repo/contracts/hotel/hotel-summary";
 
 type HotelDetailInput = z.input<typeof hotelDetailDtoSchema>;
 
@@ -414,19 +413,3 @@ const hotelDetailFixtures = [
 export const hotelDetails: HotelDetailDto[] = hotelDetailFixtures.map((h) =>
   hotelDetailDtoSchema.parse(h),
 );
-
-export function toHotelSummary(detail: HotelDetailDto): HotelSummaryDto {
-  const mainImage = detail.images[0];
-  if (mainImage === undefined) {
-    throw new Error(`fixture ${detail.id} has no images`);
-  }
-  return {
-    id: detail.id,
-    name: detail.name,
-    city: detail.location.city,
-    country: detail.location.country,
-    starRating: detail.starRating,
-    mainImage,
-    amenities: detail.amenities,
-  };
-}

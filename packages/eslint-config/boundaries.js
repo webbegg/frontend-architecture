@@ -24,6 +24,7 @@ const elements = [
   { type: "contracts", pattern: "packages/contracts" },
   { type: "api-client", pattern: "packages/api-client" },
   { type: "mock-api", pattern: "packages/mock-api" },
+  { type: "fixtures", pattern: "packages/fixtures" }, // shared seed data (ADR 0011)
   { type: "ui", pattern: "packages/ui" }, // merged, flat, framework-free
 
   // Bounded contexts (hotel-catalog today; future contexts reuse these
@@ -434,9 +435,23 @@ export const boundariesConfig = [
             {
               from: { element: { type: "mock-api" } },
               allow: {
+                to: { element: { type: "(contracts|fixtures)" } },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            // fixtures — DTO-shaped seed data, parsed by the wire schemas at
+            // load. Reached by mock-api and the real server's composition
+            // root so both seed from one module (ADR 0011).
+            {
+              from: { element: { type: "fixtures" } },
+              allow: {
                 to: { element: { type: "contracts" } },
                 ...viaPkg("@repo/**"),
               },
+            },
+            {
+              from: { element: { type: "fixtures" } },
+              allow: { to: { module: { origin: "external", source: "zod" } } },
             },
             {
               from: { element: { type: "mock-api" } },

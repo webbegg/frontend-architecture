@@ -103,6 +103,26 @@ describe("boundary red tests — banned edges", () => {
       "packages/api-client/src/evil.ts",
       'import { server } from "@repo/mock-api/node";\nexport const x = server;\n',
     ));
+
+  // @repo/fixtures is seed data over the wire schemas (ADR 0011): contracts
+  // only, never the mock it feeds.
+  it("fixtures → mock-api", () =>
+    expectBanned(
+      "packages/fixtures/src/evil.ts",
+      'import { server } from "@repo/mock-api/node";\nexport const x = server;\n',
+    ));
+
+  it("fixtures → api-client", () =>
+    expectBanned(
+      "packages/fixtures/src/evil.ts",
+      'import { createHotelCatalogApi } from "@repo/api-client";\nexport const x = createHotelCatalogApi;\n',
+    ));
+
+  it("infrastructure → fixtures (adapters take injected seed)", () =>
+    expectBanned(
+      "packages/reservations/src/infrastructure/evil.ts",
+      'import { seedReservations } from "@repo/fixtures/reservations";\nexport const x = seedReservations;\n',
+    ));
 });
 
 describe("boundary red tests — apps stay thin (external bans)", () => {
@@ -126,6 +146,27 @@ describe("boundary red tests — apps stay thin (external bans)", () => {
 });
 
 describe("boundary green controls", () => {
+  it("fixtures → contracts + zod is allowed", async () => {
+    const errors = await lint(
+      "packages/fixtures/src/ok.ts",
+      [
+        'import { z } from "zod";',
+        'import { hotelDetailDtoSchema } from "@repo/contracts/hotel/hotel-detail";',
+        "export const x = [z, hotelDetailDtoSchema];",
+        "",
+      ].join("\n"),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("mock-api → fixtures is allowed", async () => {
+    const errors = await lint(
+      "packages/mock-api/src/ok.ts",
+      'import { hotelDetails } from "@repo/fixtures/hotels";\nexport const x = hotelDetails;\n',
+    );
+    expect(errors).toEqual([]);
+  });
+
   it("application → same-context domain is allowed", async () => {
     const errors = await lint(
       "packages/hotel-catalog/src/application/ok.ts",
