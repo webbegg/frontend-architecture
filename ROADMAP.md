@@ -2,7 +2,7 @@
 
 Where this reference architecture is going, up to 1.0.0. Each version links to its GitHub
 milestone, which lists the deliverables and when the version counts as done. The current
-release is 0.1.0 (see the [CHANGELOG](./CHANGELOG.md)).
+release is 0.2.0 (see the [CHANGELOG](./CHANGELOG.md)).
 
 ## What 1.0 means
 
