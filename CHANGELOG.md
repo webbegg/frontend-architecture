@@ -7,6 +7,23 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+Three drivers: `pnpm dev` runs both apps on the Hono server and the real domain.
+
+### Changed
+
+- **`pnpm dev` uses the real server.** Each Vite dev server proxies `/api` to
+  `apps/api` (`PORT`, default 8787), so a booking made in the Vue app shows up
+  in the React admin. The apps keep their relative `baseUrl` (#31, decided in #28).
+- **MSW is opt-in in dev.** The browser worker starts only with
+  `VITE_USE_MOCK=1`; `?mock=` failure states need it.
+
+### Added
+
+- `pnpm test:e2e:hono`: the 5 Playwright flows against live Hono servers, one
+  fresh server per app. CI runs the e2e flows on MSW and on Hono (#32).
+
 ## [0.1.0] - 2026-12-14
 
 The first tagged release: two frontends and a server over one framework-free
@@ -37,5 +54,6 @@ Untagged work from July 2026, now part of this release:
   shared domain (map #16, ADRs 0007 to 0009).
 - Public README, screenshots, MIT license and CI.
 
-[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/webbegg/frontend-architecture/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/webbegg/frontend-architecture/releases/tag/v0.1.0
