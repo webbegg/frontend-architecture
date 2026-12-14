@@ -40,7 +40,8 @@ packages/                   # only cleanly-shared, framework-free code (NO react
 │   └── src/
 │       ├── tokens.ts       # Space/Tone/ComponentSize/IconName — @repo/ui/tokens
 │       ├── recipes.ts      # tailwind-variants recipes, one per component (incl. badgeRecipe)
-│       └── theme.css       # Tailwind v4 semantic tokens, light/dark
+│       └── theme.css       # Tailwind v4 semantic tokens, light/dark; daisyUI's theme mapped onto
+│                           # the same tokens (plumbing for the UI vocabulary decision, map #34)
 ├── shared-kernel/          # Brand<T, B> utility type + TripContext value object
 ├── contracts/              # Zod wire schemas (hotel + reservation + shared) — depends on zod only
 ├── api-client/             # ky factory + ApiError taxonomy

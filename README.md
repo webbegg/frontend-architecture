@@ -96,7 +96,7 @@ a loosened policy turns the suite red. The full topology and rationale are in
 ```sh
 pnpm lint          # includes boundary enforcement
 pnpm check-types
-pnpm test          # 181 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
+pnpm test          # 185 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
 pnpm build
 pnpm test:e2e      # 5 Playwright flows; starts both dev servers itself
 ```
