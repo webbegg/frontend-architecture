@@ -7,6 +7,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+UI vocabulary: daisyUI was prototyped in both frameworks, measured, and not
+adopted.
+
 ### Added
 
 - [ADR 0012](./docs/adr/0012-tailwind-variants-recipes-stay-daisyui-not-adopted.md):
@@ -66,6 +71,7 @@ Untagged work from July 2026, now part of this release:
   shared domain (map #16, ADRs 0007 to 0009).
 - Public README, screenshots, MIT license and CI.
 
-[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/webbegg/frontend-architecture/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/webbegg/frontend-architecture/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/webbegg/frontend-architecture/releases/tag/v0.1.0

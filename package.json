@@ -1,6 +1,6 @@
 {
   "name": "frontend-architecture",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Two frameworks (React 19, Vue 3.5), two businesses, one framework-free domain: a pnpm + Turborepo monorepo with enforced architecture boundaries.",
   "license": "MIT",
