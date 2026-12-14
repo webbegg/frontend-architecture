@@ -6,6 +6,7 @@
   "exports": {
     "./tokens": "./src/tokens.ts",
     "./recipes": "./src/recipes.ts",
+    "./daisy": "./src/daisy.ts",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {
