@@ -20,8 +20,8 @@ written once, with no framework in it, and still serve two different products.
 - **Vue** is the customer booking app: search → results → hotel details → book → confirmation. It writes: each booking mints a reservation.
 - **React** is the backoffice reservations admin: list → drill-down → cancel. It reads and cancels.
 - Both talk to the same `@repo/reservations` context. A reservation freezes a **booking snapshot** (hotel, room, nightly rate, dates, guest) at booking time, so the admin never has to join live catalog data ([ADR 0007](./docs/adr/0007-reservations-freeze-a-booking-snapshot.md)).
-- The apps run in the browser with [MSW](https://mswjs.dev) as the mock backend. Requests are real HTTP calls through `ky`, validated by Zod, so the full stack is exercised without a server.
-- The same domain also runs on a server: `apps/api` is a [Hono](https://hono.dev) app over in-memory adapters, a third framework driving the shared packages ([ADR 0010](./docs/adr/0010-domain-runs-server-side-three-drivers.md)). Pointing the apps at it is the next milestone.
+- The same domain also runs on a server: `apps/api` is a [Hono](https://hono.dev) app over in-memory adapters, a third framework driving the shared packages ([ADR 0010](./docs/adr/0010-domain-runs-server-side-three-drivers.md)). In dev both apps talk to it through the Vite proxy, so a booking made in the Vue app shows up in the React admin.
+- [MSW](https://mswjs.dev) stays as the hermetic test double: unit tests and the default e2e run use it, and `VITE_USE_MOCK=1 pnpm dev` swaps it in for the server. Requests are real HTTP calls through `ky`, validated by Zod, on either backend.
 
 ## Screenshots
 
@@ -47,8 +47,10 @@ pnpm dev
 | Vue customer booking | <http://localhost:5174> |
 | Hono API (`apps/api`) | <http://localhost:8787/api/reservations> |
 
-Failure states can be triggered from the URL in either app: append `?mock=404`,
-`?mock=500`, `?mock=network` or `?mock=timeout`.
+`pnpm dev` starts all three; the server keeps its data in memory, so a restart
+resets it to the seed. To run the apps on MSW instead, use `VITE_USE_MOCK=1 pnpm dev`.
+On MSW, failure states can be triggered from the URL in either app: append
+`?mock=404`, `?mock=500`, `?mock=network` or `?mock=timeout`.
 
 ## Architecture
 
@@ -98,14 +100,15 @@ pnpm lint          # includes boundary enforcement
 pnpm check-types
 pnpm test          # 185 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
 pnpm build
-pnpm test:e2e      # 5 Playwright flows; starts both dev servers itself
+pnpm test:e2e      # 5 Playwright flows on MSW; starts both dev servers itself
+pnpm test:e2e:hono # the same flows against live Hono servers
 ```
 
 `test:e2e` needs a Playwright browser (`pnpm --filter @repo/e2e exec playwright install chromium`).
 Set `PW_CHANNEL=chrome` to use an installed Chrome instead. The README
-screenshots are regenerated with `pnpm screenshots` while `pnpm dev` is running.
+screenshots are regenerated with `pnpm screenshots` while a freshly started `pnpm dev` is running.
 
-CI runs lint, type-check, unit tests and build, then the e2e suite, on every push and pull request.
+CI runs lint, type-check, unit tests and build, then the e2e suite on MSW and again on Hono, on every push and pull request.
 
 ## Stack
 
@@ -116,7 +119,7 @@ separate catalog per framework so the two apps cannot drift apart.
 
 ## Roadmap
 
-The path to 1.0 (a Hono backend, a UI vocabulary decision, a live demo) is in
+The path to 1.0 (a UI vocabulary decision, a live demo, stable contracts) is in
 [ROADMAP.md](./ROADMAP.md).
 
 ## License

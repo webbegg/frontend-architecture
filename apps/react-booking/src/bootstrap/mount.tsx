@@ -13,9 +13,10 @@ import { router } from "./router";
 // mount. Keeping this in bootstrap lets main.tsx stay a thin entry so the `app`
 // boundary element never imports screens or a framework directly.
 export async function mount(rootElement: HTMLElement): Promise<void> {
-  // The sanctioned mock path: dev serves MSW from the app shell; production
-  // builds never see msw.
-  if (import.meta.env.DEV) {
+  // The sanctioned mock path. Dev talks to the Hono server through the Vite
+  // proxy by default; VITE_USE_MOCK=1 serves MSW from the app shell instead
+  // (#28). Production builds never see msw.
+  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK) {
     const { worker } = await import("@repo/mock-api/browser");
     await worker.start({ onUnhandledRequest: "bypass" });
   }

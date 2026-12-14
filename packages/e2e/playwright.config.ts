@@ -7,11 +7,38 @@ import { defineConfig, devices } from "@playwright/test";
 // shared-code thesis is proven by both flows being green over the shared
 // framework-free middle, not by the two apps rendering the same screen.
 //
-// Runs against the DEV servers: MSW serves the API in-browser, so each flow
-// walks the full stack — route → query → api-client → Zod → MSW → render.
+// Runs against the DEV servers, on one of two backends (ADR 0010):
+// - default: MSW serves the API in-browser (VITE_USE_MOCK=1), so each flow walks
+//   route → query → api-client → Zod → MSW → render;
+// - E2E_BACKEND=hono: the same specs through the Vite proxy to the real Hono
+//   server, which runs the real domain. Each app gets its own fresh server, so
+//   the specs keep the fresh-seed start they have under MSW and one app's
+//   writes never show up in the other's assertions.
 // High ports: 5173/5174 may be taken by unrelated local dev servers.
 const REACT_PORT = 45173;
 const VUE_PORT = 45174;
+const REACT_API_PORT = 48787;
+const VUE_API_PORT = 48788;
+const onHono = process.env["E2E_BACKEND"] === "hono";
+
+const app = (filter: string, port: number, apiPort: number) => ({
+  command: `pnpm --filter ${filter} exec vite --port ${port} --strictPort`,
+  port,
+  // A dev server you already run is on the MSW default only if you started it
+  // so; on Hono, always start fresh ones wired to the per-app servers.
+  reuseExistingServer: !onHono,
+  env: (onHono ? { PORT: String(apiPort) } : { VITE_USE_MOCK: "1" }) as Record<
+    string,
+    string
+  >,
+});
+
+const api = (port: number) => ({
+  command: "pnpm --filter @repo/api exec tsx src/index.ts",
+  url: `http://localhost:${port}/api/reservations`,
+  reuseExistingServer: false,
+  env: { PORT: String(port) },
+});
 
 export default defineConfig({
   testDir: "./tests",
@@ -43,15 +70,8 @@ export default defineConfig({
     },
   ],
   webServer: [
-    {
-      command: `pnpm --filter react-booking exec vite --port ${REACT_PORT} --strictPort`,
-      port: REACT_PORT,
-      reuseExistingServer: true,
-    },
-    {
-      command: `pnpm --filter vue-booking exec vite --port ${VUE_PORT} --strictPort`,
-      port: VUE_PORT,
-      reuseExistingServer: true,
-    },
+    ...(onHono ? [api(REACT_API_PORT), api(VUE_API_PORT)] : []),
+    app("react-booking", REACT_PORT, REACT_API_PORT),
+    app("vue-booking", VUE_PORT, VUE_API_PORT),
   ],
 });
