@@ -40,8 +40,7 @@ packages/                   # only cleanly-shared, framework-free code (NO react
 │   └── src/
 │       ├── tokens.ts       # Space/Tone/ComponentSize/IconName — @repo/ui/tokens
 │       ├── recipes.ts      # tailwind-variants recipes, one per component (incl. badgeRecipe)
-│       └── theme.css       # Tailwind v4 semantic tokens, light/dark; daisyUI's theme mapped onto
-│                           # the same tokens (plumbing for the UI vocabulary decision, map #34)
+│       └── theme.css       # Tailwind v4 semantic tokens, light/dark
 ├── shared-kernel/          # Brand<T, B> utility type + TripContext value object
 ├── contracts/              # Zod wire schemas (hotel + reservation + shared) — depends on zod only
 ├── api-client/             # ky factory + ApiError taxonomy
@@ -145,4 +144,4 @@ Failure states are URL-triggerable in either app on MSW: append `?mock=404`, `?m
 
 ## Decisions
 
-ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006), reservations freeze a booking snapshot (0007), reservations freeze a nightly price / total derived (0008), parity reframe to two-business topology (0009), the domain runs server-side with three drivers (0010), shared seed fixtures in `@repo/fixtures` (0011).
+ADRs live in `docs/adr/`: Trip Context echo-through (0001), ky + typed errors (0002), MSW as mock backend (0003), deny-by-default boundaries (0004), ISO date strings (0005), framework code into apps (0006), reservations freeze a booking snapshot (0007), reservations freeze a nightly price / total derived (0008), parity reframe to two-business topology (0009), the domain runs server-side with three drivers (0010), shared seed fixtures in `@repo/fixtures` (0011), tailwind-variants recipes stay the UI vocabulary, daisyUI not adopted (0012).

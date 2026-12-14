@@ -15,9 +15,7 @@ allowBuilds:
 catalog:
   vite: 8.1.5
   "@tailwindcss/vite": 4.3.3
-  "@tailwindcss/node": 4.3.3 # @repo/ui's theme test compiles theme.css with it
   tailwindcss: 4.3.3
-  daisyui: 5.8.3 # pure-CSS Tailwind v4 plugin, lives entirely behind @repo/ui (map #34)
   tailwind-variants: 3.2.2
   tailwind-merge: 3.6.0 # explicit — optional peer of tailwind-variants, silently degrades if absent
   typescript: 5.9.3 # TS 7 is a separate deliberate migration
