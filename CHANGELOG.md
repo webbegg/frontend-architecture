@@ -7,6 +7,11 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
+Live demo and hardening: a deployed demo, component tests, dependency updates,
+project policies, and required checks.
+
 ### Added
 
 - Component tests in both apps (Vitest, Testing Library, jsdom): 58 in
@@ -14,7 +19,8 @@ All notable changes to this project are recorded here. The format follows
   screen. Screens get fakes through the same seams the composition roots use
   (`ReservationsProvider`; `hotelCatalogKey` and `reservationsKey`). They run
   in `pnpm test`, now 315 tests.
-- A live demo on GitHub Pages: https://webbegg.github.io/frontend-architecture/. Both apps are built with
+- A live demo on GitHub Pages:
+  <https://webbegg.github.io/frontend-architecture/>. Both apps are built with
   MSW inside (`pnpm build:demo`, `VITE_DEMO=1`) under the Pages base path,
   with a landing page and a deep-link fallback. `pnpm test:e2e:demo` tests the
   demo build in CI, and every push to `main` redeploys it.
@@ -22,6 +28,14 @@ All notable changes to this project are recorded here. The format follows
   0004 and 0006 now say which later ADRs extend or supersede them.
 - `SECURITY.md` (supported versions, private reporting), `CONTRIBUTING.md`, and
   a Renovate configuration (weekly grouped updates, a 3-day release age).
+
+### Changed
+
+- `main` requires a pull request with both CI checks green (lint, types, unit
+  tests including `apps/api`, build; and the three e2e suites). Force-pushes
+  and deletion are blocked.
+- The `turbo/no-undeclared-env-vars` lint rule no longer flags Vite's built-in
+  `import.meta.env` keys (`BASE_URL`, `DEV`, ...).
 
 ## [0.3.0] - 2026-12-14
 
@@ -87,7 +101,8 @@ Untagged work from July 2026, now part of this release:
   shared domain (map #16, ADRs 0007 to 0009).
 - Public README, screenshots, MIT license and CI.
 
-[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/webbegg/frontend-architecture/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/webbegg/frontend-architecture/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/webbegg/frontend-architecture/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/webbegg/frontend-architecture/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/webbegg/frontend-architecture/releases/tag/v0.1.0
