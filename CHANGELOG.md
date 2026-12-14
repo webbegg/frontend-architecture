@@ -7,6 +7,13 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A status line on every ADR, checked in CI by `pnpm check:adrs`. ADRs 0003,
+  0004 and 0006 now say which later ADRs extend or supersede them.
+- `SECURITY.md` (supported versions, private reporting), `CONTRIBUTING.md`, and
+  a Renovate configuration (weekly grouped updates, a 3-day release age).
+
 ## [0.3.0] - 2026-12-14
 
 UI vocabulary: daisyUI was prototyped in both frameworks, measured, and not

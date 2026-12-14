@@ -1,5 +1,7 @@
 # Deny-by-default dependency boundaries
 
+**Status:** Accepted. Extended by [ADR 0006](./0006-framework-code-into-apps.md), [ADR 0010](./0010-domain-runs-server-side-three-drivers.md) and [ADR 0011](./0011-shared-seed-fixtures-in-repo-fixtures.md).
+
 > **Extended post-restructure (see ADR 0006, issue #12).** The element model below now reaches *into* the apps: `apps/*/src/{ui,screens,bootstrap}` are first-class elements (ordered before a generic `apps/*` catch-all), the three `ui-*` packages are one flat framework-free `ui`, and `hotel-catalog`'s `presentation` is promoted (react/vue sub-splits gone). The mechanism and rationale below are unchanged; ADR 0006 holds the current policy matrix. The pre-restructure element names (`ui-react`, `ui-vue`, `ui-contracts`, `presentation-{react,vue,shared}`) are historical.
 
 > **Extended for the server driver (see ADR 0010 and ADR 0011).** Two elements join the model: `app-api` (`apps/api`, the Hono server; listed first, so no folder inside it can classify as a frontend element) and `fixtures` (`packages/fixtures`, the seed data both backends share). Their edges are listed in those ADRs.

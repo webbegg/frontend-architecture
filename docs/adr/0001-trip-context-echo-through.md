@@ -1,5 +1,7 @@
 # Trip Context is echoed, not enforced
 
+**Status:** Accepted
+
 The walking-skeleton slice is catalog-only — no availability context — yet the mandated search route carries check-in, check-out, adults, children, and rooms. We decided these Trip Context fields are **validated and echoed through** (shared Zod schema, URL state, criteria summary display) but do **no filtering**: catalog search matches on destination alone. This keeps the mandated route contract and the shared-schema bet fully exercised without smuggling availability semantics into the catalog.
 
 ## Considered Options

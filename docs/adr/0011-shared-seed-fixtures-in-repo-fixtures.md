@@ -1,5 +1,7 @@
 # Shared seed fixtures live in `@repo/fixtures`
 
+**Status:** Accepted
+
 The MSW mock and the real server (ADR 0010) must start from the same hotels and reservations, or the two backends drift. The fixtures used to live inside `@repo/mock-api`, which neither the server's composition root (`app-api`) nor `infrastructure` may import (ADR 0004, ADR 0010). They needed a home both backends can legally reach (issue #33).
 
 **Decision: a new leaf package, `@repo/fixtures`, holding DTO-shaped constants.**

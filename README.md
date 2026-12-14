@@ -100,6 +100,7 @@ pnpm lint          # includes boundary enforcement
 pnpm check-types
 pnpm test          # 181 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
 pnpm build
+pnpm check:adrs    # every ADR states its status
 pnpm test:e2e      # 5 Playwright flows on MSW; starts both dev servers itself
 pnpm test:e2e:hono # the same flows against live Hono servers
 ```
@@ -121,6 +122,10 @@ separate catalog per framework so the two apps cannot drift apart.
 
 The path to 1.0 (a UI vocabulary decision, a live demo, stable contracts) is in
 [ROADMAP.md](./ROADMAP.md).
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md). Report security issues privately, as described in [SECURITY.md](./SECURITY.md).
 
 ## License
 
