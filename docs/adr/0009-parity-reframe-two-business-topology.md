@@ -1,5 +1,7 @@
 # Parity reframe: one shared domain, two businesses
 
+**Status:** Accepted
+
 Once React becomes the **backoffice reservations admin** and Vue the **customer booking app** (map issue #16), the two apps stop being mirror images of one screen set. They render different inventories over a *shared* framework-free middle (`@repo/reservations` + `@repo/ui` + `@repo/contracts` + `@repo/api-client`). This retires the app-level **parity** invariant the skeleton was built to prove and replaces it with a sharing invariant. It **supersedes the stance recorded in issue #13** (which accepted component-layer divergence but still leaned on a single shared e2e suite for behavioral parity) and narrows the parity consequence of ADR 0006.
 
 What changes:

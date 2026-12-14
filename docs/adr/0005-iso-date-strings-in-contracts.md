@@ -1,5 +1,7 @@
 # ISO date strings in contracts, never Date
 
+**Status:** Accepted
+
 All dates on the wire and in URLs are **ISO-8601 date strings** (`z.iso.date()`, `YYYY-MM-DD`) — `Date` objects never appear in contracts, domain types, or URL state. This deviates from the initial prompt's `z.coerce.date()` example deliberately.
 
 - A calendar date ("check-in March 3rd") has no timezone; `Date` forces one and invites off-by-one-day bugs at every serialization boundary.

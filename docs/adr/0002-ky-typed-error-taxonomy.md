@@ -1,5 +1,7 @@
 # ky with a typed error taxonomy
 
+**Status:** Accepted
+
 The shared API client (`@repo/api-client`) is built on **ky 2** rather than ofetch or hand-rolled fetch. ky 2's native Standard-Schema support (`.json(schema)`) puts Zod validation at the HTTP edge with no adapter code, and its typed error classes (`HTTPError` with pre-parsed `.data`, `SchemaValidationError`, `TimeoutError`, `NetworkError`) map 1:1 onto our public `ApiError` union via `toApiError`:
 
 ```ts

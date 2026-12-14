@@ -1,5 +1,7 @@
 # Reservations freeze a booking snapshot; the admin never joins live catalog
 
+**Status:** Accepted
+
 A **Reservation** captures a **Booking Snapshot** at creation: denormalized *display copies* of the hotel (name, city, country) and room type (name, bed config), the Trip Context, the Lead Guest, and the Price Per Night. The hotel/room ids ride along as **provenance only** — a deep-link back to the catalog *if it still exists* — never as the render source. The backoffice admin reads the snapshot and **never joins the live `hotel-catalog`** to display a reservation.
 
 - A reservation is a record of *what was booked*, which must stay stable even after the catalog changes a name, re-prices a room, or drops a hotel entirely. Joining live catalog at read time would let history mutate under the admin.

@@ -1,5 +1,7 @@
 # The domain runs server-side: three drivers
 
+**Status:** Accepted
+
 Until now the shared domain only ran in the browser, and the backend was MSW, which by design is blind to the domain (ADR 0003, ADR 0004) and re-states its rules. The claim that `packages/*` is framework-free is only proven once a non-browser framework drives the same code. So the domain also runs on a server: **Hono in `apps/api`** is a third driver beside the React and Vue apps (issues #25, #26).
 
 Four decisions:

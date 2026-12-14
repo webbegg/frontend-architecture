@@ -1,5 +1,7 @@
 # MSW as the mock backend
 
+**Status:** Accepted. [ADR 0010](./0010-domain-runs-server-side-three-drivers.md) adds a real server beside the mock.
+
 The slice needs **real HTTP** (the api-client bet is only proven if actual requests cross the wire), but no real backend exists. We chose **MSW 2 service-worker interception** over a Vite dev-middleware or a standalone mock server.
 
 - One handler set (`@repo/mock-api`) serves both browser dev (`setupWorker`) and Node tests (`setupServer`); handler paths use a wildcard origin (`*/api/hotels`) so the same handlers match any dev port and test base URL.

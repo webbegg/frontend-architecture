@@ -1,5 +1,7 @@
 # Reservations freeze a nightly price; the stay total is derived; no pricing context
 
+**Status:** Accepted
+
 A Booking Snapshot carries a **Price Per Night** as `Money` (integer minor units + a `Currency` union, `EUR` only). It is frozen at booking as the **single source of truth for price**. The reservation does **not** store a stay total — **Stay Total** is *derived* (`pricePerNight × stayNights`) by a pure domain function, and **Stay Nights** is *derived* from the snapshot's Trip Context dates. No pricing/availability/rate-plan context is built.
 
 This reverses the walking-skeleton instinct to omit price entirely. A booking with no price is not a booking — "what will I pay" is exactly what a confirmation screen and an admin detail exist to show. The distinction that keeps this honest:

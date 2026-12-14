@@ -1,5 +1,7 @@
 # Framework code lives in apps; packages are framework-free
 
+**Status:** Accepted. Its stylesheet-parity bullet is superseded by [ADR 0009](./0009-parity-reframe-two-business-topology.md); [ADR 0010](./0010-domain-runs-server-side-three-drivers.md) widens `apps/` to every framework-bound driver.
+
 The workspace was restructured (big-bang, branch `restructure/framework-code-into-apps`) so that **framework-dependent code lives inside the app that runs it**, and `packages/` holds only cleanly-shared, framework-free code. Three moves:
 
 - **Framework code moved into the apps.** `ui-react`/`ui-vue` components → each app's private `apps/*/src/ui`; `hotel-catalog/presentation/{react,vue}` screens → each app's `apps/*/src/screens`; composition + framework mount (+ the DEV-only MSW dynamic import) → `apps/*/src/bootstrap`, leaving `main.{tsx,ts}` as thin entries.

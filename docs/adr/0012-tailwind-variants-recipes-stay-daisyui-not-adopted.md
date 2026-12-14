@@ -1,5 +1,7 @@
 # tailwind-variants recipes stay the UI vocabulary; daisyUI is not adopted
 
+**Status:** Accepted
+
 Both apps style their kits from one framework-free source: `@repo/ui`'s `tailwind-variants` recipes over the `theme.css` tokens. Map #34 asked whether [daisyUI](https://daisyui.com), a pure-CSS Tailwind plugin, should replace that as the common UI vocabulary across React and Vue. It set four bars, proven on the Button only: the same class string in both apps, visual parity with today's Button, less shared code, and the blind-kit boundary holding.
 
 Research #35 found daisyUI's theme can be driven from the existing tokens. #36 wired that theme into `theme.css`. #37 and #38 then built a daisyUI Button in each app beside the recipe Button. A Playwright script measured the computed styles of both at rest, on hover, on keyboard focus and disabled, in light and dark. The report and screenshots are in [`docs/prototypes/daisyui-button/`](../prototypes/daisyui-button/); the prototype code is in commit 9876999 (#45).
