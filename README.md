@@ -20,7 +20,8 @@ written once, with no framework in it, and still serve two different products.
 - **Vue** is the customer booking app: search → results → hotel details → book → confirmation. It writes: each booking mints a reservation.
 - **React** is the backoffice reservations admin: list → drill-down → cancel. It reads and cancels.
 - Both talk to the same `@repo/reservations` context. A reservation freezes a **booking snapshot** (hotel, room, nightly rate, dates, guest) at booking time, so the admin never has to join live catalog data ([ADR 0007](./docs/adr/0007-reservations-freeze-a-booking-snapshot.md)).
-- Everything runs in the browser with [MSW](https://mswjs.dev) as the mock backend. Requests are real HTTP calls through `ky`, validated by Zod, so the full stack is exercised without a server.
+- The apps run in the browser with [MSW](https://mswjs.dev) as the mock backend. Requests are real HTTP calls through `ky`, validated by Zod, so the full stack is exercised without a server.
+- The same domain also runs on a server: `apps/api` is a [Hono](https://hono.dev) app over in-memory adapters, a third framework driving the shared packages ([ADR 0010](./docs/adr/0010-domain-runs-server-side-three-drivers.md)). Pointing the apps at it is the next milestone.
 
 ## Screenshots
 
@@ -29,7 +30,7 @@ written once, with no framework in it, and still serve two different products.
 | ![Search results](./docs/screenshots/vue-results.png) | ![Reservations list](./docs/screenshots/react-reservations.png) |
 | ![Booking form](./docs/screenshots/vue-booking.png) | ![Reservation detail with cancel](./docs/screenshots/react-reservation-detail.png) |
 
-All data is fictional and comes from the mock fixtures in `packages/mock-api`.
+All data is fictional and comes from the seed fixtures in `packages/fixtures`.
 
 ## Run it
 
@@ -44,6 +45,7 @@ pnpm dev
 | --- | --- |
 | React reservations admin | <http://localhost:5173> |
 | Vue customer booking | <http://localhost:5174> |
+| Hono API (`apps/api`) | <http://localhost:8787/api/reservations> |
 
 Failure states can be triggered from the URL in either app: append `?mock=404`,
 `?mock=500`, `?mock=network` or `?mock=timeout`.
@@ -52,6 +54,7 @@ Failure states can be triggered from the URL in either app: append `?mock=404`,
 
 ```text
 apps/
+  api/             server driver: Hono over the same domain, in-memory adapters
   react-booking/   backoffice admin — React 19, TanStack Router / Query / Table
   vue-booking/     customer booking — Vue 3.5, Vue Router, TanStack Query / Form
 packages/          framework-free, shared
@@ -61,7 +64,8 @@ packages/          framework-free, shared
   shared-kernel/   branded ids, TripContext value object
   contracts/       Zod wire schemas
   api-client/      ky factory + typed ApiError taxonomy
-  mock-api/        MSW handlers, fixtures, ?mock= scenarios
+  fixtures/        seed data both backends share
+  mock-api/        MSW handlers, ?mock= scenarios
   e2e/             Playwright, one suite per app
   eslint-config/   flat configs incl. deny-by-default boundaries
 ```
@@ -84,7 +88,7 @@ Key rules, all enforced by lint with a deny-by-default policy
 
 The boundary rules have their own tests (`packages/eslint-config/boundaries.test.mjs`), so
 a loosened policy turns the suite red. The full topology and rationale are in
-[`ARCHITECTURE.md`](./ARCHITECTURE.md); decisions are recorded as nine ADRs in
+[`ARCHITECTURE.md`](./ARCHITECTURE.md); decisions are recorded as eleven ADRs in
 [`docs/adr/`](./docs/adr).
 
 ## Tests
@@ -92,7 +96,7 @@ a loosened policy turns the suite red. The full topology and rationale are in
 ```sh
 pnpm lint          # includes boundary enforcement
 pnpm check-types
-pnpm test          # 138 Vitest tests: domain, application, mappers, contracts, API client, boundaries
+pnpm test          # 179 Vitest tests: domain, application, adapters, contracts, API client, server, boundaries
 pnpm build
 pnpm test:e2e      # 5 Playwright flows; starts both dev servers itself
 ```
@@ -105,7 +109,7 @@ CI runs lint, type-check, unit tests and build, then the e2e suite, on every pus
 
 ## Stack
 
-TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vite 8 · Tailwind CSS 4 + tailwind-variants · Zod 4 · ky · MSW · Vitest · Playwright · pnpm workspaces + Turborepo · ESLint (boundaries plugin)
+TypeScript · React 19 · Vue 3.5 · TanStack (Router, Query, Table, Form) · Vite 8 · Tailwind CSS 4 + tailwind-variants · Zod 4 · ky · MSW · Hono · Vitest · Playwright · pnpm workspaces + Turborepo · ESLint (boundaries plugin)
 
 Dependency versions are pinned once in the pnpm catalog (`pnpm-workspace.yaml`), with a
 separate catalog per framework so the two apps cannot drift apart.
