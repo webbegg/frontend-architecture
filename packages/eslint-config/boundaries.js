@@ -16,6 +16,8 @@ const elements = [
   { type: "app-ui", pattern: "apps/*/src/ui", capture: ["app"] },
   { type: "app-screens", pattern: "apps/*/src/screens", capture: ["app"] },
   { type: "app-bootstrap", pattern: "apps/*/src/bootstrap", capture: ["app"] },
+  // The server driver (ADR 0010): one flat element, also before the catch-all.
+  { type: "app-api", pattern: "apps/api" },
   // catch-all LAST (e.g. src/main.tsx, src/index.css)
   { type: "app", pattern: "apps/*", capture: ["app"] },
 
@@ -98,7 +100,9 @@ export const boundariesConfig = [
             // domain: shared-kernel and NOTHING else — no other layers, no
             // frameworks, no HTTP, no contracts (parallel unions, §5).
             {
-              from: { element: { type: "layer", captured: { layer: "domain" } } },
+              from: {
+                element: { type: "layer", captured: { layer: "domain" } },
+              },
               allow: {
                 to: { element: { type: "shared-kernel" } },
                 ...viaPkg("@repo/shared-kernel"),
@@ -200,7 +204,9 @@ export const boundariesConfig = [
               },
             },
             {
-              from: { element: { type: "app-ui", captured: { app: "react-*" } } },
+              from: {
+                element: { type: "app-ui", captured: { app: "react-*" } },
+              },
               allow: {
                 to: {
                   module: {
@@ -246,7 +252,9 @@ export const boundariesConfig = [
             {
               from: { element: { type: "app-screens" } },
               allow: {
-                to: { element: { type: "layer", captured: { layer: "domain" } } },
+                to: {
+                  element: { type: "layer", captured: { layer: "domain" } },
+                },
                 ...viaPkg("@repo/**"),
               },
             },
@@ -311,13 +319,17 @@ export const boundariesConfig = [
             },
             {
               from: {
-                element: { type: "app-bootstrap", captured: { app: "react-*" } },
+                element: {
+                  type: "app-bootstrap",
+                  captured: { app: "react-*" },
+                },
               },
               allow: {
                 to: {
                   module: {
                     origin: "external",
-                    source: "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
+                    source:
+                      "(react|react-dom|@tanstack/react-*|vite|@vitejs/*)",
                   },
                 },
               },
@@ -336,13 +348,47 @@ export const boundariesConfig = [
               },
             },
 
+            // app-api — the Hono server driver (ADR 0010). It reaches the
+            // framework-free middle (domain, application, infrastructure to
+            // construct the adapters), the wire contracts and the shared seed,
+            // plus hono itself. DENY (by omission) api-client (the server is
+            // the origin, not a client), mock-api, ui, presentation, and zod:
+            // validation goes through the contract schemas.
+            {
+              from: { element: { type: "app-api" } },
+              allow: {
+                to: {
+                  element: { type: "(layer|contracts|fixtures|shared-kernel)" },
+                },
+                ...viaPkg("@repo/**"),
+              },
+            },
+            {
+              from: { element: { type: "app-api" } },
+              allow: {
+                to: {
+                  module: {
+                    origin: "external",
+                    source: "(hono|hono/*|@hono/node-server)",
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { type: "app-api" } },
+              allow: { to: { element: { type: "app-api" } } },
+            },
+
             // app — catch-all (e.g. src/main.tsx). Keep thin: it composes the
             // app-bootstrap entry and mounts with its own framework lib only.
             {
               from: { element: { type: "app" } },
               allow: {
                 to: {
-                  element: { type: "app-bootstrap", captured: { app: SAME_APP } },
+                  element: {
+                    type: "app-bootstrap",
+                    captured: { app: SAME_APP },
+                  },
                 },
               },
             },

@@ -24,7 +24,9 @@ async function lint(path, code) {
 
 async function expectBanned(path, code) {
   const errors = await lint(path, code);
-  expect(errors.length, `expected a lint error for: ${code}`).toBeGreaterThan(0);
+  expect(errors.length, `expected a lint error for: ${code}`).toBeGreaterThan(
+    0,
+  );
 }
 
 // RED tests — the matrix must FAIL each banned edge, whatever rule fires.
@@ -118,6 +120,38 @@ describe("boundary red tests — banned edges", () => {
       'import { createHotelCatalogApi } from "@repo/api-client";\nexport const x = createHotelCatalogApi;\n',
     ));
 
+  // app-api is the server driver (ADR 0010): the origin, not a client, and
+  // blind to the mock, the design system and the presentation layer.
+  it("app-api → api-client", () =>
+    expectBanned(
+      "apps/api/src/evil.ts",
+      'import { createReservationsApi } from "@repo/api-client";\nexport const x = createReservationsApi;\n',
+    ));
+
+  it("app-api → mock-api", () =>
+    expectBanned(
+      "apps/api/src/evil.ts",
+      'import { server } from "@repo/mock-api/node";\nexport const x = server;\n',
+    ));
+
+  it("app-api → @repo/ui", () =>
+    expectBanned(
+      "apps/api/src/evil.ts",
+      'import { buttonRecipe } from "@repo/ui/recipes";\nexport const x = buttonRecipe;\n',
+    ));
+
+  it("app-api → presentation", () =>
+    expectBanned(
+      "apps/api/src/evil.ts",
+      'import { apiErrorToDisplay } from "@repo/reservations/presentation";\nexport const x = apiErrorToDisplay;\n',
+    ));
+
+  it("app-api → zod (validation goes through the contract schemas)", () =>
+    expectBanned(
+      "apps/api/src/evil.ts",
+      'import { z } from "zod";\nexport const x = z;\n',
+    ));
+
   it("infrastructure → fixtures (adapters take injected seed)", () =>
     expectBanned(
       "packages/reservations/src/infrastructure/evil.ts",
@@ -153,6 +187,24 @@ describe("boundary green controls", () => {
         'import { z } from "zod";',
         'import { hotelDetailDtoSchema } from "@repo/contracts/hotel/hotel-detail";',
         "export const x = [z, hotelDetailDtoSchema];",
+        "",
+      ].join("\n"),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it("app-api → domain, application, infrastructure, contracts, fixtures and hono is allowed", async () => {
+    const errors = await lint(
+      "apps/api/src/ok.ts",
+      [
+        'import { Hono } from "hono";',
+        'import { serve } from "@hono/node-server";',
+        'import { toReservationId } from "@repo/reservations/domain";',
+        'import { createCancelReservation } from "@repo/reservations/application";',
+        'import { toReservationDto } from "@repo/reservations/infrastructure";',
+        'import { searchCriteriaSchema } from "@repo/contracts/hotel/search-criteria";',
+        'import { hotelDetails } from "@repo/fixtures/hotels";',
+        "export const x = [Hono, serve, toReservationId, createCancelReservation, toReservationDto, searchCriteriaSchema, hotelDetails];",
         "",
       ].join("\n"),
     );
